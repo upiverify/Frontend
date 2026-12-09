@@ -1,4 +1,4 @@
-const CACHE_NAME = "upi-verify-v1";
+const CACHE_NAME = "upi-verify-v56";
 
 const APP_SHELL_ASSETS = [
   "./",
