@@ -13,6 +13,11 @@
   <link rel="icon" type="image/png" href="images/icon.png" />
   <link rel="apple-touch-icon" href="images/icon.png" />
 
+  <!-- Sleek Material Symbols Rounded Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,-50..200" />
+
   <!-- Instant Zero-Flash Theme & Status Bar Sync -->
   <script>
     (function () {
@@ -118,6 +123,35 @@
       display: none !important;
     }
 
+    /* ================= MATERIAL SYMBOLS ROUNDED ================= */
+    .ms-icon {
+      font-family: "Material Symbols Rounded";
+      font-weight: normal;
+      font-style: normal;
+      font-size: 20px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-smoothing: antialiased;
+      font-variation-settings: "FILL" 0, "wght" 500, "GRAD" 0, "opsz" 24;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .ms-icon.ms-filled {
+      font-variation-settings: "FILL" 1, "wght" 500, "GRAD" 0, "opsz" 24;
+    }
+
+    .ms-icon.ms-sm { font-size: 16px; }
+    .ms-icon.ms-md { font-size: 21px; }
+    .ms-icon.ms-lg { font-size: 26px; }
+
     /* ================= FULLSCREEN BOOT & AUTH SCREENS ================= */
     .fullscreen-view {
       position: fixed;
@@ -154,6 +188,7 @@
       margin-bottom: 18px;
       overflow: hidden;
       border: 1px solid var(--border);
+      color: var(--accent);
     }
 
     .brand-icon-lg img {
@@ -216,6 +251,17 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
+    }
+
+    .auth-feat-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .setup-avatar-wrap {
@@ -316,11 +362,15 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
     }
 
     .secondary-btn:hover {
       border-color: var(--accent);
+    }
+
+    .secondary-btn:active {
+      transform: scale(0.985);
     }
 
     .danger-btn {
@@ -335,6 +385,11 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
+      transition: transform 0.12s ease;
+    }
+
+    .danger-btn:active {
+      transform: scale(0.985);
     }
 
     /* ================= APP SHELL (MOBILE + DESKTOP) ================= */
@@ -380,6 +435,7 @@
       height: 34px;
       border-radius: 10px;
       background: var(--accent);
+      color: #FFFFFF;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -451,6 +507,12 @@
       display: grid;
       grid-template-columns: 1fr;
       gap: 16px;
+    }
+
+    .verify-grid.stage-focused {
+      grid-template-columns: 1fr !important;
+      max-width: 560px;
+      margin: 0 auto;
     }
 
     .card {
@@ -557,12 +619,16 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
     }
 
     .pill-btn:hover {
       border-color: var(--accent);
       background: var(--accent-soft);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.98);
     }
 
     /* Manual UPI Drawer */
@@ -588,6 +654,9 @@
       font-size: 13.5px;
       font-weight: 700;
       flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
     /* Capabilities Grid */
@@ -642,6 +711,152 @@
       line-height: 1.45;
     }
 
+    /* ================= DEDICATED QR SCANNING & CODING ANIMATION STAGE ================= */
+    .scan-stage-card {
+      text-align: center;
+      padding: 28px 20px 24px;
+      animation: fadeUp 0.24s ease;
+    }
+
+    .scan-radar-wrap {
+      position: relative;
+      width: 176px;
+      height: 176px;
+      margin: 4px auto 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scan-radar-pulse {
+      position: absolute;
+      inset: 0;
+      border-radius: 34px;
+      border: 1.5px solid var(--accent);
+      opacity: 0;
+      animation: radarRipple 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    .scan-radar-pulse.delay {
+      animation-delay: 1.1s;
+    }
+
+    @keyframes radarRipple {
+      0% { transform: scale(0.84); opacity: 0.65; }
+      100% { transform: scale(1.2); opacity: 0; }
+    }
+
+    .scan-matrix-box {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      border-radius: 24px;
+      background: var(--bg);
+      border: 1.5px solid rgba(37, 99, 235, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 0 32px var(--accent-soft);
+    }
+
+    .scan-matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 14px);
+      gap: 6px;
+      z-index: 1;
+    }
+
+    .scan-cell {
+      width: 14px;
+      height: 14px;
+      border-radius: 3.5px;
+      background: var(--accent);
+      opacity: 0.16;
+      animation: matrixBlink 1.5s ease-in-out infinite;
+    }
+
+    .scan-cell.solid { opacity: 0.85; animation: none; }
+    .scan-cell:nth-child(2n) { animation-delay: 0.25s; }
+    .scan-cell:nth-child(3n) { animation-delay: 0.55s; }
+    .scan-cell:nth-child(5n) { animation-delay: 0.85s; }
+
+    @keyframes matrixBlink {
+      0%, 100% { opacity: 0.14; transform: scale(0.88); }
+      50% { opacity: 0.92; transform: scale(1); }
+    }
+
+    .scan-beam-active {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 36px;
+      background: linear-gradient(180deg, transparent, rgba(59, 130, 246, 0.34), var(--accent));
+      border-bottom: 2.5px solid var(--accent);
+      box-shadow: 0 4px 18px var(--accent);
+      z-index: 2;
+      animation: activeBeamSweep 1.55s ease-in-out infinite;
+    }
+
+    @keyframes activeBeamSweep {
+      0% { top: -36px; opacity: 0.4; }
+      50% { top: calc(100% - 36px); opacity: 1; }
+      100% { top: -36px; opacity: 0.4; }
+    }
+
+    .scan-code-ticker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.4px;
+      margin-bottom: 14px;
+    }
+
+    .scan-steps-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 18px;
+      text-align: left;
+    }
+
+    .scan-step-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 13px;
+      border-radius: 13px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+
+    .scan-step-row.active {
+      border-color: rgba(37, 99, 235, 0.38);
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .scan-step-row.done {
+      border-color: rgba(5, 150, 105, 0.3);
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .scan-step-row .step-state-icon {
+      margin-left: auto;
+    }
+
     /* ================= LIVE STATUS + SKELETON LOADER ================= */
     .status-banner {
       display: flex;
@@ -652,6 +867,7 @@
       background: var(--accent-soft);
       border: 1px solid rgba(59, 130, 246, 0.25);
       margin-bottom: 16px;
+      text-align: left;
     }
 
     .pulse-ring {
@@ -669,13 +885,13 @@
     }
 
     .status-text-main {
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--text);
     }
 
     .status-text-sub {
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--text-muted);
       margin-top: 2px;
     }
@@ -708,20 +924,25 @@
     .skel-meta { height: 56px; border-radius: 13px; }
     .skel-btn { height: 50px; width: 100%; border-radius: 14px; }
 
-    /* ================= VERIFIED RESULT CARD ================= */
+    /* ================= VERIFIED RESULT & CHECKOUT CARD ================= */
+    .result-card-anim {
+      animation: fadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     .result-top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 16px;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .risk-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
@@ -732,12 +953,51 @@
     .risk-badge.high { background: var(--danger-soft); color: var(--danger); }
 
     .cache-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       font-size: 11px;
       font-weight: 600;
       color: var(--text-muted);
       background: var(--surface-soft);
       padding: 5px 10px;
       border-radius: 999px;
+    }
+
+    .verified-status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .verified-status-strip.verified {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid rgba(5, 150, 105, 0.22);
+    }
+
+    .verified-status-strip.unverified {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(220, 38, 38, 0.24);
+    }
+
+    .verified-strip-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .verified-strip-time {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.85;
     }
 
     .payee-header {
@@ -748,8 +1008,8 @@
     }
 
     .bank-logo-box {
-      width: 54px;
-      height: 54px;
+      width: 56px;
+      height: 56px;
       border-radius: 16px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
@@ -768,19 +1028,44 @@
       border-radius: 8px;
     }
 
+    .payee-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
     .payee-name {
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 800;
-      letter-spacing: -0.3px;
+      letter-spacing: -0.35px;
       line-height: 1.25;
       word-break: break-word;
+    }
+
+    .verified-seal-icon {
+      color: var(--ok);
+      font-size: 22px;
+      display: inline-flex;
+      animation: popSeal 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .unverified-seal-icon {
+      color: var(--danger);
+      font-size: 22px;
+      display: inline-flex;
+    }
+
+    @keyframes popSeal {
+      0% { transform: scale(0.3); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
     }
 
     .payee-upi-row {
       display: flex;
       align-items: center;
-      gap: 6px;
-      margin-top: 4px;
+      gap: 7px;
+      margin-top: 5px;
       flex-wrap: wrap;
     }
 
@@ -792,12 +1077,15 @@
     }
 
     .copy-mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       font-size: 11px;
       font-weight: 700;
       color: var(--accent);
       background: var(--accent-soft);
-      padding: 3px 8px;
-      border-radius: 7px;
+      padding: 4px 8px;
+      border-radius: 8px;
     }
 
     .ai-insight-box {
@@ -806,24 +1094,48 @@
       background: var(--bg);
       border: 1px solid var(--border);
       margin-bottom: 14px;
+      position: relative;
     }
 
     .ai-insight-label {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 6px;
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.5px;
       color: var(--accent);
-      margin-bottom: 6px;
+      margin-bottom: 7px;
+    }
+
+    .ai-label-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .ai-insight-text {
       font-size: 13.5px;
-      line-height: 1.5;
+      line-height: 1.55;
       color: var(--text);
+      min-height: 22px;
+    }
+
+    .ai-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 14px;
+      background: var(--accent);
+      margin-left: 2px;
+      vertical-align: -2px;
+      animation: caretBlink 0.75s step-end infinite;
+    }
+
+    @keyframes caretBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
     }
 
     .alert-box {
@@ -849,6 +1161,13 @@
       color: var(--text);
     }
 
+    .alert-icon {
+      margin-top: 1px;
+    }
+
+    .alert-box.warn .alert-icon { color: var(--warn); }
+    .alert-box.danger .alert-icon { color: var(--danger); }
+
     .meta-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -867,6 +1186,9 @@
       font-size: 11px;
       color: var(--text-muted);
       margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .meta-v {
@@ -875,7 +1197,7 @@
       word-break: break-word;
     }
 
-    /* ================= PAY SECTION ================= */
+    /* ================= PROFESSIONAL CHECKOUT PAY SECTION ================= */
     .pay-panel {
       padding-top: 16px;
       border-top: 1px solid var(--border);
@@ -889,12 +1211,47 @@
     }
 
     .qr-prefill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       font-size: 11px;
       font-weight: 700;
       color: var(--ok);
       background: var(--ok-soft);
-      padding: 3px 8px;
-      border-radius: 7px;
+      padding: 4px 9px;
+      border-radius: 8px;
+    }
+
+    .locked-amount-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      border: 1.5px solid rgba(5, 150, 105, 0.32);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .locked-amount-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .locked-amount-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      color: var(--text-muted);
+    }
+
+    .locked-amount-val {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      color: var(--text);
     }
 
     .amount-input-wrap {
@@ -944,11 +1301,87 @@
       font-size: 12.5px;
       font-weight: 700;
       color: var(--text);
+      transition: transform 0.12s ease, border-color 0.15s ease;
     }
 
     .amt-chip:active {
       background: var(--accent-soft);
       border-color: var(--accent);
+      transform: scale(0.96);
+    }
+
+    .checkout-apps-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.55px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .upi-apps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .upi-app-tile {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 8px 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .upi-app-tile:hover {
+      border-color: var(--accent);
+      background: var(--surface-soft);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .upi-app-tile:active {
+      transform: scale(0.96);
+    }
+
+    .upi-app-tile.gpay:hover { border-color: #4285F4; }
+    .upi-app-tile.phonepe:hover { border-color: #5F259F; }
+    .upi-app-tile.paytm:hover { border-color: #00BAF2; }
+
+    .upi-app-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .upi-app-badge.phonepe-bg {
+      background: #5F259F;
+      border-color: #5F259F;
+    }
+
+    .upi-app-badge.paytm-bg {
+      background: #FFFFFF;
+      border-color: #E2E8F0;
+    }
+
+    .upi-app-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
     }
 
     .gpay-btn {
@@ -975,6 +1408,32 @@
       transform: scale(0.985);
     }
 
+    .other-upi-checkout-btn {
+      width: 100%;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease;
+    }
+
+    .other-upi-checkout-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .other-upi-checkout-btn:active {
+      transform: scale(0.985);
+    }
+
     .pay-secondary-row {
       display: flex;
       justify-content: space-between;
@@ -988,6 +1447,9 @@
       font-weight: 600;
       color: var(--text-muted);
       padding: 6px 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .link-btn:hover {
@@ -1067,6 +1529,10 @@
       border-color: var(--accent);
     }
 
+    .history-item:active {
+      transform: scale(0.99);
+    }
+
     .history-main {
       flex: 1;
       min-width: 0;
@@ -1099,6 +1565,9 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .history-upi {
@@ -1145,6 +1614,17 @@
       border: 1px dashed var(--border);
       border-radius: var(--radius-lg);
       color: var(--text-muted);
+    }
+
+    .empty-state-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .empty-state h3 {
@@ -1227,12 +1707,22 @@
       font-size: 14px;
       font-weight: 700;
       color: var(--text-muted);
-      transition: background 0.18s ease, color 0.18s ease;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+
+    .nav-tab:active {
+      transform: scale(0.97);
     }
 
     .nav-tab.active {
       background: var(--accent-soft);
       color: var(--accent);
+    }
+
+    .nav-tab.scan-new-mode {
+      background: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
     }
 
     /* ================= MODALS (BACK-BUTTON SUPPORTED) ================= */
@@ -1385,6 +1875,12 @@
         font-weight: 700;
       }
 
+      .side-nav-btn.scan-new-mode {
+        background: var(--accent);
+        color: #FFFFFF;
+        font-weight: 700;
+      }
+
       .sidebar-profile-card {
         padding: 12px;
         border-radius: 15px;
@@ -1454,10 +1950,10 @@
   <input type="file" id="qr-file-input" accept="image/*" class="hidden" />
   <div id="hidden-file-scanner" class="hidden"></div>
 
-  <!-- ================= 1. BOOT LOADING SCREEN ================= -->
-  <div id="boot-screen" class="fullscreen-view">
+  <!-- ================= 1. BOOT SCREEN (HIDDEN BY DEFAULT FOR INSTANT HOME LOAD) ================= -->
+  <div id="boot-screen" class="fullscreen-view hidden">
     <div class="brand-icon-lg">
-      <img src="images/icon.png" alt="UPI Verify" onerror="this.style.display='none';this.parentElement.innerHTML='🛡️';" />
+      <img src="images/icon.png" alt="UPI Verify" onerror="this.style.display='none';this.parentElement.innerHTML='<span class=&quot;ms-icon ms-filled&quot; style=&quot;font-size:32px;color:var(--accent);&quot;>verified_user</span>';" />
     </div>
     <div style="font-size:18px;font-weight:800;margin-bottom:10px;">UPI Verify</div>
     <div class="pulse-ring"></div>
@@ -1467,7 +1963,7 @@
   <div id="login-screen" class="fullscreen-view hidden">
     <div class="auth-card">
       <div class="brand-icon-lg">
-        <img src="images/icon.png" alt="UPI Verify" onerror="this.style.display='none';this.parentElement.innerHTML='🛡️';" />
+        <img src="images/icon.png" alt="UPI Verify" onerror="this.style.display='none';this.parentElement.innerHTML='<span class=&quot;ms-icon ms-filled&quot; style=&quot;font-size:32px;color:var(--accent);&quot;>verified_user</span>';" />
       </div>
       <h1 class="auth-title">UPI Verify</h1>
       <p class="auth-sub">Scan any UPI QR code to verify the real bank holder name, detect tampered QRs, and pay safely.</p>
@@ -1486,16 +1982,16 @@
 
       <div class="auth-features">
         <div class="auth-feat-item">
-          <span style="font-size:16px;">🏦</span>
+          <span class="auth-feat-icon"><span class="ms-icon">account_balance</span></span>
           <span>Bank Verified</span>
         </div>
         <div class="auth-feat-item">
-          <span style="font-size:16px;">✨</span>
+          <span class="auth-feat-icon"><span class="ms-icon ms-filled">auto_awesome</span></span>
           <span>Gemini AI</span>
         </div>
         <div class="auth-feat-item">
-          <span style="font-size:16px;">⚡</span>
-          <span>Direct GPay</span>
+          <span class="auth-feat-icon"><span class="ms-icon ms-filled">bolt</span></span>
+          <span>Instant Pay</span>
         </div>
       </div>
     </div>
@@ -1515,18 +2011,21 @@
         <input id="setup-name-input" type="text" class="text-input" placeholder="Enter your name" maxlength="60" />
       </div>
 
-      <button id="setup-save-btn" class="primary-btn">Save &amp; Continue</button>
+      <button id="setup-save-btn" class="primary-btn">
+        <span class="ms-icon">check_circle</span>
+        <span>Save &amp; Continue</span>
+      </button>
     </div>
   </div>
 
-  <!-- ================= 4. MAIN APPLICATION SHELL ================= -->
-  <div id="app-shell" class="app-shell hidden">
+  <!-- ================= 4. MAIN APPLICATION SHELL (SHOWN INSTANTLY ON LOAD) ================= -->
+  <div id="app-shell" class="app-shell">
 
     <!-- Desktop Sidebar -->
     <aside class="desktop-sidebar">
       <div class="sidebar-brand">
         <div class="brand-logo-sm">
-          <img src="images/icon.png" alt="UPI Verify" onerror="this.style.display='none';this.parentElement.innerHTML='🛡️';" />
+          <img src="images/icon.png" alt="UPI Verify" onerror="this.style.display='none';this.parentElement.innerHTML='<span class=&quot;ms-icon ms-filled&quot; style=&quot;font-size:20px;color:#fff;&quot;>verified_user</span>';" />
         </div>
         <div>
           <div class="brand-name">UPI Verify</div>
@@ -1535,29 +2034,18 @@
       </div>
 
       <nav class="sidebar-nav">
-        <button class="side-nav-btn active" data-nav="home">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-            <path d="M14 14h3v3h-3zM20 14v3h-3M14 20h6"></path>
-          </svg>
-          <span>Verify QR / UPI</span>
+        <button id="side-home-btn" class="side-nav-btn active" data-nav="home">
+          <span id="side-home-icon" class="ms-icon ms-md">qr_code_scanner</span>
+          <span id="side-home-label">Verify QR / UPI</span>
         </button>
 
         <button class="side-nav-btn" data-nav="history">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9"></circle>
-            <polyline points="12 7 12 12 15.5 14"></polyline>
-          </svg>
+          <span class="ms-icon ms-md">history</span>
           <span>History</span>
         </button>
 
         <button class="side-nav-btn" data-nav="profile">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="8" r="4"></circle>
-            <path d="M4 20c1.8-3.6 5-5 8-5s6.2 1.4 8 5"></path>
-          </svg>
+          <span class="ms-icon ms-md">person</span>
           <span>Profile &amp; Theme</span>
         </button>
       </nav>
@@ -1579,7 +2067,7 @@
       <header class="mobile-header">
         <div class="brand-row">
           <div class="brand-logo-sm">
-            <img src="images/icon.png" alt="UPI Verify" onerror="this.style.display='none';this.parentElement.innerHTML='🛡️';" />
+            <img src="images/icon.png" alt="UPI Verify" onerror="this.style.display='none';this.parentElement.innerHTML='<span class=&quot;ms-icon ms-filled&quot; style=&quot;font-size:20px;color:#fff;&quot;>verified_user</span>';" />
           </div>
           <span class="brand-name">UPI Verify</span>
         </div>
@@ -1594,10 +2082,10 @@
 
         <!-- ===== VIEW A: HOME / VERIFY ===== -->
         <section id="view-home" class="view-section">
-          <div class="verify-grid">
+          <div id="verify-grid" class="verify-grid">
 
-            <!-- Left Column: QR Scanner / Uploader -->
-            <div style="display:grid;gap:16px;">
+            <!-- Left Column: QR Scanner / Uploader (Hidden automatically during scanning & result) -->
+            <div id="scanner-column" style="display:grid;gap:16px;">
               <div id="dropzone-card" class="card hero-scanner-card">
                 <div class="qr-anim-stage">
                   <span class="qr-corner tl"></span>
@@ -1620,52 +2108,40 @@
                 <p class="hero-desc">Upload a QR screenshot or photo to verify the official bank name with Gemini AI before you pay.</p>
 
                 <button id="upload-qr-btn" class="primary-btn">
-                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                    <polyline points="17 8 12 3 7 8"></polyline>
-                    <line x1="12" y1="3" x2="12" y2="15"></line>
-                  </svg>
+                  <span class="ms-icon">upload</span>
                   <span>Upload QR Image</span>
                 </button>
 
                 <div class="quick-actions-row">
                   <button id="open-camera-btn" class="pill-btn">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-                      <circle cx="12" cy="13" r="4"></circle>
-                    </svg>
+                    <span class="ms-icon">photo_camera</span>
                     <span>Live Camera</span>
                   </button>
                   <button id="toggle-manual-btn" class="pill-btn">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M4 7V4h16v3"></path>
-                      <path d="M9 20h6"></path>
-                      <path d="M12 4v16"></path>
-                    </svg>
+                    <span class="ms-icon">alternate_email</span>
                     <span>Manual UPI</span>
                   </button>
                 </div>
 
                 <div id="manual-upi-drawer" class="manual-box hidden">
                   <input id="manual-upi-input" type="text" class="text-input" placeholder="e.g. 9876543210@ybl" autocomplete="off" autocapitalize="off" spellcheck="false" />
-                  <button id="manual-verify-btn" class="manual-go-btn">Check</button>
+                  <button id="manual-verify-btn" class="manual-go-btn">
+                    <span>Check</span>
+                    <span class="ms-icon ms-sm">arrow_forward</span>
+                  </button>
                 </div>
               </div>
             </div>
 
-            <!-- Right Column (or Below on Mobile): Idle Capabilities / Loading Skeleton / Result -->
-            <div>
+            <!-- Right Column (Full Center Focus during Scanning & Result) -->
+            <div id="stage-column">
               <!-- Idle State: What You Can Do -->
               <div id="panel-idle">
                 <div class="capabilities-title">What UPI Verify Checks</div>
                 <div class="cap-list">
                   <div class="cap-item">
                     <div class="cap-icon">
-                      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M3 21h18"></path>
-                        <path d="M5 21V7l7-4 7 4v14"></path>
-                        <path d="M9 21v-6h6v6"></path>
-                      </svg>
+                      <span class="ms-icon">account_balance</span>
                     </div>
                     <div>
                       <div class="cap-head">Official Bank Name &amp; Logo</div>
@@ -1675,10 +2151,7 @@
 
                   <div class="cap-item">
                     <div class="cap-icon ok">
-                      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                        <polyline points="9 12 11 14 15 10"></polyline>
-                      </svg>
+                      <span class="ms-icon ms-filled">verified_user</span>
                     </div>
                     <div>
                       <div class="cap-head">Gemini AI Safety Summary</div>
@@ -1688,23 +2161,43 @@
 
                   <div class="cap-item">
                     <div class="cap-icon warn">
-                      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                        <line x1="12" y1="9" x2="12" y2="13"></line>
-                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                      </svg>
+                      <span class="ms-icon ms-filled">gpp_maybe</span>
                     </div>
                     <div>
                       <div class="cap-head">Tampered QR &amp; High-Value Guard</div>
-                      <div class="cap-body">Cross-checks the QR payee name against bank records and pre-fills Google Pay securely with amount alerts.</div>
+                      <div class="cap-body">Cross-checks the QR payee name against bank records and pre-fills Google Pay, PhonePe, or Paytm safely.</div>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <!-- Loading State: Live Status Text + Shimmer Skeleton -->
-              <div id="panel-loading" class="card hidden">
-                <div class="status-banner">
+              <!-- Loading State: Futuristic QR Matrix Coding / Scanning Animation -->
+              <div id="panel-loading" class="card scan-stage-card hidden">
+                <div class="scan-radar-wrap">
+                  <div class="scan-radar-pulse"></div>
+                  <div class="scan-radar-pulse delay"></div>
+                  <div class="scan-matrix-box">
+                    <span class="qr-corner tl"></span>
+                    <span class="qr-corner tr"></span>
+                    <span class="qr-corner bl"></span>
+                    <span class="qr-corner br"></span>
+                    <div class="scan-beam-active"></div>
+                    <div class="scan-matrix-grid" aria-hidden="true">
+                      <span class="scan-cell solid"></span><span class="scan-cell solid"></span><span class="scan-cell"></span><span class="scan-cell solid"></span><span class="scan-cell solid"></span>
+                      <span class="scan-cell solid"></span><span class="scan-cell"></span><span class="scan-cell"></span><span class="scan-cell"></span><span class="scan-cell solid"></span>
+                      <span class="scan-cell"></span><span class="scan-cell"></span><span class="scan-cell solid"></span><span class="scan-cell"></span><span class="scan-cell"></span>
+                      <span class="scan-cell solid"></span><span class="scan-cell"></span><span class="scan-cell"></span><span class="scan-cell"></span><span class="scan-cell"></span>
+                      <span class="scan-cell solid"></span><span class="scan-cell solid"></span><span class="scan-cell"></span><span class="scan-cell solid"></span><span class="scan-cell"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="scan-code-ticker" class="scan-code-ticker">
+                  <span class="ms-icon ms-sm">memory</span>
+                  <span id="scan-ticker-text">DECODING PAYLOAD...</span>
+                </div>
+
+                <div class="status-banner" style="margin-bottom:0;">
                   <div class="pulse-ring"></div>
                   <div>
                     <div id="loading-step-title" class="status-text-main">Decoding QR image locally...</div>
@@ -1712,23 +2205,27 @@
                   </div>
                 </div>
 
-                <div class="skel-row">
-                  <div class="skel skel-circle"></div>
-                  <div class="skel-lines">
-                    <div class="skel skel-h1"></div>
-                    <div class="skel skel-h2"></div>
+                <div class="scan-steps-list">
+                  <div id="scan-step-1" class="scan-step-row active">
+                    <span class="ms-icon">qr_code_2</span>
+                    <span>Extracting UPI parameters</span>
+                    <span class="ms-icon ms-sm step-state-icon">progress_activity</span>
+                  </div>
+                  <div id="scan-step-2" class="scan-step-row">
+                    <span class="ms-icon">account_balance</span>
+                    <span>Verifying registered bank holder</span>
+                    <span class="ms-icon ms-sm step-state-icon">schedule</span>
+                  </div>
+                  <div id="scan-step-3" class="scan-step-row">
+                    <span class="ms-icon ms-filled">auto_awesome</span>
+                    <span>Running Gemini AI safety check</span>
+                    <span class="ms-icon ms-sm step-state-icon">schedule</span>
                   </div>
                 </div>
-                <div class="skel skel-ai-box"></div>
-                <div class="skel-meta-grid">
-                  <div class="skel skel-meta"></div>
-                  <div class="skel skel-meta"></div>
-                </div>
-                <div class="skel skel-btn"></div>
               </div>
 
               <!-- Result State: Verified / Unverified / Failed -->
-              <div id="panel-result" class="card hidden"></div>
+              <div id="panel-result" class="card result-card-anim hidden"></div>
             </div>
 
           </div>
@@ -1742,10 +2239,7 @@
           </div>
 
           <div class="search-bar-wrap">
-            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
+            <span class="ms-icon search-icon">search</span>
             <input id="history-search-input" type="search" class="search-input" placeholder="Search by name, UPI ID, or bank..." />
           </div>
 
@@ -1756,9 +2250,7 @@
         <section id="view-profile" class="view-section hidden">
           <div class="profile-back-row">
             <button id="profile-back-btn" class="icon-circle-btn" aria-label="Back">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="15 18 9 12 15 6"></polyline>
-              </svg>
+              <span class="ms-icon">arrow_back</span>
             </button>
             <h2 class="section-title">Profile &amp; Settings</h2>
           </div>
@@ -1778,7 +2270,10 @@
               <input id="edit-email-input" type="email" class="text-input" readonly />
             </div>
 
-            <button id="edit-save-btn" class="primary-btn" style="margin-bottom:22px;">Save Changes</button>
+            <button id="edit-save-btn" class="primary-btn" style="margin-bottom:22px;">
+              <span class="ms-icon">save</span>
+              <span>Save Changes</span>
+            </button>
 
             <div class="field-label">Appearance</div>
             <div class="theme-seg">
@@ -1788,33 +2283,29 @@
             </div>
 
             <button id="install-pwa-btn" class="secondary-btn hidden" style="margin-bottom:10px;">
+              <span class="ms-icon">download</span>
               <span>Install UPI Verify App</span>
             </button>
 
-            <button id="logout-btn" class="danger-btn">Sign Out</button>
+            <button id="logout-btn" class="danger-btn">
+              <span class="ms-icon">logout</span>
+              <span>Sign Out</span>
+            </button>
           </div>
         </section>
 
       </main>
     </div>
 
-    <!-- Mobile Bottom Navigation (2 Primary Buttons: QR Verify & History) -->
+    <!-- Mobile Bottom Navigation (2 Primary Buttons: QR Verify / Scan New & History) -->
     <nav class="mobile-bottom-nav">
-      <button class="nav-tab active" data-nav="home">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-          <path d="M14 14h3v3h-3zM20 14v3h-3M14 20h6"></path>
-        </svg>
-        <span>QR Verify</span>
+      <button id="mobile-home-tab" class="nav-tab active" data-nav="home">
+        <span id="mobile-home-icon" class="ms-icon ms-md">qr_code_scanner</span>
+        <span id="mobile-home-label">QR Verify</span>
       </button>
 
       <button class="nav-tab" data-nav="history">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="9"></circle>
-          <polyline points="12 7 12 12 15.5 14"></polyline>
-        </svg>
+        <span class="ms-icon ms-md">history</span>
         <span>History</span>
       </button>
     </nav>
@@ -1827,7 +2318,10 @@
       <p id="delete-modal-desc" class="modal-desc">This will remove the verified UPI record from your history.</p>
       <div class="modal-actions">
         <button id="delete-cancel-btn" class="secondary-btn">Cancel</button>
-        <button id="delete-confirm-btn" class="danger-btn" style="background:var(--danger);color:#fff;">Delete</button>
+        <button id="delete-confirm-btn" class="danger-btn" style="background:var(--danger);color:#fff;">
+          <span class="ms-icon ms-sm">delete</span>
+          <span>Delete</span>
+        </button>
       </div>
     </div>
   </div>
@@ -1837,7 +2331,9 @@
     <div class="modal-sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
         <h3 class="modal-title" style="margin:0;">Scan UPI QR Code</h3>
-        <button id="camera-close-btn" class="icon-circle-btn" aria-label="Close Camera">✕</button>
+        <button id="camera-close-btn" class="icon-circle-btn" aria-label="Close Camera">
+          <span class="ms-icon">close</span>
+        </button>
       </div>
       <div id="camera-reader" class="camera-viewport"></div>
       <p style="font-size:12.5px;color:var(--text-muted);text-align:center;">Point your camera at any Indian UPI QR code</p>
@@ -1873,6 +2369,7 @@
     const VERIFY_ENDPOINT = `${BACKEND_BASE}/api/verify-upi`;
     const HIGH_VALUE_LIMIT = 2000;
     const PROFILE_CACHE_KEY = "uv_profile_cache";
+    const HISTORY_CACHE_KEY = "uv_history_cache";
     const THEME_KEY = "uv_theme";
     const UPI_REGEX = /^[a-zA-Z0-9._-]{2,256}@[a-zA-Z0-9]{2,64}$/;
 
@@ -1887,6 +2384,22 @@
       encodeURIComponent(
         `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="12" fill="#2563EB" fill-opacity="0.12"/><path d="M12 34h24M15 30V20M21 30V20M27 30V20M33 30V20M11 20l13-8 13 8H11z" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`
       );
+
+    // -------------------- HAPTIC FEEDBACK ENGINE --------------------
+    function haptic(pattern = "tap") {
+      if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return;
+      const map = {
+        tap: 12,
+        light: 8,
+        scan: [16, 38, 22],
+        success: [18, 45, 32],
+        warn: [32, 42, 32],
+        error: [45, 38, 45, 38, 65],
+      };
+      try {
+        navigator.vibrate(map[pattern] || 12);
+      } catch {}
+    }
 
     // -------------------- SILENT RENDER WARM-UP + SERVICE WORKER --------------------
     fetch(`${BACKEND_BASE}/ping`, { mode: "cors" }).catch(() => {});
@@ -1908,11 +2421,21 @@
     const viewHistory = $("view-history");
     const viewProfile = $("view-profile");
 
+    const verifyGrid = $("verify-grid");
+    const scannerColumn = $("scanner-column");
     const panelIdle = $("panel-idle");
     const panelLoading = $("panel-loading");
     const panelResult = $("panel-result");
     const loadingStepTitle = $("loading-step-title");
     const loadingStepSub = $("loading-step-sub");
+    const scanTickerText = $("scan-ticker-text");
+
+    const mobileHomeTab = $("mobile-home-tab");
+    const mobileHomeIcon = $("mobile-home-icon");
+    const mobileHomeLabel = $("mobile-home-label");
+    const sideHomeBtn = $("side-home-btn");
+    const sideHomeIcon = $("side-home-icon");
+    const sideHomeLabel = $("side-home-label");
 
     const qrFileInput = $("qr-file-input");
     const dropzoneCard = $("dropzone-card");
@@ -1933,16 +2456,23 @@
     let userDocRef = null;
     let unsubUserDoc = null;
     let userProfile = loadCachedProfile();
-    let historyRecords = [];
+    let historyRecords = loadCachedHistory();
     let currentView = "home";
+    let homeStage = "idle"; // "idle" | "scanning" | "result"
     let pendingDeleteUpi = null;
     let activeCameraScanner = null;
     let isVerifying = false;
     let deferredInstallPrompt = null;
     let toastTimer = null;
+    let aiTypeTimer = null;
+    let pendingHistorySaves = [];
 
-    // Paint cached avatar in 0ms before Firebase finishes booting
+    // Paint cached profile + history in 0ms before Firebase finishes checking in background
     applyProfileToUI(userProfile);
+    renderHistoryList();
+    if (!history.state) {
+      history.replaceState({ view: "home", stage: "idle" }, "", "#home");
+    }
 
     // -------------------- THEME MANAGER --------------------
     function applyTheme(choice) {
@@ -1969,6 +2499,7 @@
 
     document.querySelectorAll(".theme-opt").forEach((btn) => {
       btn.addEventListener("click", () => {
+        haptic("tap");
         applyTheme(btn.dataset.themeChoice);
         showToast(`Theme set to ${btn.textContent}`);
       });
@@ -1982,6 +2513,7 @@
     });
 
     $("install-pwa-btn").addEventListener("click", async () => {
+      haptic("tap");
       if (!deferredInstallPrompt) return;
       deferredInstallPrompt.prompt();
       const { outcome } = await deferredInstallPrompt.userChoice;
@@ -2018,6 +2550,23 @@
         if (raw) return JSON.parse(raw);
       } catch {}
       return { displayName: "", email: "", photoURL: DEFAULT_AVATAR, photoDataUrl: "" };
+    }
+
+    function loadCachedHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch {}
+      return [];
+    }
+
+    function saveCachedHistory(records) {
+      try {
+        localStorage.setItem(HISTORY_CACHE_KEY, JSON.stringify(records.slice(0, 60)));
+      } catch {}
     }
 
     function saveCachedProfile(profile) {
@@ -2073,6 +2622,87 @@
       return date.toLocaleDateString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
     }
 
+    function formatInrAmount(val) {
+      const num = Number(val);
+      if (Number.isNaN(num)) return String(val);
+      return num.toLocaleString("en-IN", { minimumFractionDigits: num % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+    }
+
+    // -------------------- AI TYPEWRITER EFFECT --------------------
+    function stopAiTypewriter() {
+      if (aiTypeTimer) {
+        clearTimeout(aiTypeTimer);
+        aiTypeTimer = null;
+      }
+    }
+
+    function typewriteAiSummary(el, text) {
+      stopAiTypewriter();
+      if (!el) return;
+      const content = String(text || "").trim();
+      el.innerHTML = `<span class="ai-typed-text"></span><span class="ai-cursor"></span>`;
+      const textSpan = el.querySelector(".ai-typed-text");
+      const cursorSpan = el.querySelector(".ai-cursor");
+      let i = 0;
+
+      const step = () => {
+        if (!document.body.contains(el)) return;
+        if (i < content.length) {
+          const chunk = content.slice(i, i + 2);
+          textSpan.textContent += chunk;
+          i += chunk.length;
+          aiTypeTimer = setTimeout(step, 22);
+        } else {
+          aiTypeTimer = setTimeout(() => {
+            if (cursorSpan) cursorSpan.remove();
+          }, 650);
+        }
+      };
+
+      aiTypeTimer = setTimeout(step, 160);
+    }
+
+    // -------------------- SCAN STEP INDICATOR HELPER --------------------
+    function updateScanStepUI(activeStepIndex, tickerLabel) {
+      if (scanTickerText && tickerLabel) {
+        scanTickerText.textContent = tickerLabel;
+      }
+
+      [1, 2, 3].forEach((stepNum) => {
+        const row = $(`scan-step-${stepNum}`);
+        if (!row) return;
+        const stateIcon = row.querySelector(".step-state-icon");
+        row.classList.remove("active", "done");
+
+        if (stepNum < activeStepIndex) {
+          row.classList.add("done");
+          if (stateIcon) stateIcon.textContent = "check_circle";
+        } else if (stepNum === activeStepIndex) {
+          row.classList.add("active");
+          if (stateIcon) stateIcon.textContent = "autorenew";
+        } else {
+          if (stateIcon) stateIcon.textContent = "schedule";
+        }
+      });
+    }
+
+    // -------------------- DYNAMIC "QR VERIFY" <-> "SCAN NEW" NAV SYNC --------------------
+    function updateHomeNavButton() {
+      const showScanNew = currentView === "home" && homeStage !== "idle";
+
+      if (mobileHomeIcon && mobileHomeLabel && mobileHomeTab) {
+        mobileHomeIcon.textContent = showScanNew ? "add_circle" : "qr_code_scanner";
+        mobileHomeLabel.textContent = showScanNew ? "Scan New" : "QR Verify";
+        mobileHomeTab.classList.toggle("scan-new-mode", showScanNew);
+      }
+
+      if (sideHomeIcon && sideHomeLabel && sideHomeBtn) {
+        sideHomeIcon.textContent = showScanNew ? "add_circle" : "qr_code_scanner";
+        sideHomeLabel.textContent = showScanNew ? "Scan New" : "Verify QR / UPI";
+        sideHomeBtn.classList.toggle("scan-new-mode", showScanNew);
+      }
+    }
+
     // -------------------- MOBILE BACK BUTTON & NAVIGATION --------------------
     function setActiveView(view, push = true) {
       currentView = view;
@@ -2090,19 +2720,21 @@
       }
 
       if (push && view !== "home") {
-        history.pushState({ view }, "", `#${view}`);
+        history.pushState({ view, stage: "idle" }, "", `#${view}`);
       } else if (push && view === "home") {
-        history.replaceState({ view: "home" }, "", "#home");
+        history.replaceState({ view: "home", stage: homeStage }, "", homeStage === "idle" ? "#home" : "#verify-result");
       }
 
+      updateHomeNavButton();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function openDeleteModal(upiId, displayName) {
+      haptic("warn");
       pendingDeleteUpi = upiId;
       deleteModalDesc.textContent = `Remove ${displayName ? `${displayName} (${upiId})` : upiId} from your saved history?`;
       deleteModal.classList.remove("hidden");
-      history.pushState({ modal: "delete", view: currentView }, "", "#confirm-delete");
+      history.pushState({ modal: "delete", view: currentView, stage: homeStage }, "", "#confirm-delete");
     }
 
     function closeDeleteModal(fromPopState = false) {
@@ -2115,8 +2747,9 @@
     }
 
     async function openCameraModal() {
+      haptic("tap");
       cameraModal.classList.remove("hidden");
-      history.pushState({ modal: "camera", view: currentView }, "", "#camera");
+      history.pushState({ modal: "camera", view: currentView, stage: homeStage }, "", "#camera");
 
       try {
         activeCameraScanner = new Html5Qrcode("camera-reader");
@@ -2124,6 +2757,7 @@
           { facingMode: "environment" },
           { fps: 12, qrbox: { width: 230, height: 230 } },
           (decodedText) => {
+            haptic("scan");
             closeCameraModal();
             handleDecodedQrString(decodedText);
           },
@@ -2131,6 +2765,7 @@
         );
       } catch (err) {
         closeCameraModal();
+        haptic("error");
         showToast("Camera permission denied or unavailable");
       }
     }
@@ -2160,41 +2795,77 @@
         return;
       }
       const targetView = e.state?.view || "home";
+      const targetStage = e.state?.stage || "idle";
+
+      if (targetView === "home" && targetStage === "idle") {
+        showIdleState(false);
+        setActiveView("home", false);
+        return;
+      }
+
       setActiveView(targetView, false);
     });
 
-    // Nav Listeners
+    // Nav Listeners (Clicking "Scan New" brings back clean Home Scanner)
     document.querySelectorAll("[data-nav]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        haptic("tap");
         const target = btn.dataset.nav;
+        if (target === "home") {
+          if (currentView === "home" && homeStage !== "idle") {
+            resetToScannerHome();
+            return;
+          }
+          if (currentView !== "home") {
+            showIdleState(false);
+            setActiveView("home", true);
+            return;
+          }
+          return;
+        }
         if (target !== currentView) setActiveView(target, true);
       });
     });
 
-    $("mobile-profile-btn").addEventListener("click", () => setActiveView("profile", true));
-    $("sidebar-profile-trigger").addEventListener("click", () => setActiveView("profile", true));
+    $("mobile-profile-btn").addEventListener("click", () => {
+      haptic("tap");
+      setActiveView("profile", true);
+    });
+    $("sidebar-profile-trigger").addEventListener("click", () => {
+      haptic("tap");
+      setActiveView("profile", true);
+    });
     $("profile-back-btn").addEventListener("click", () => {
+      haptic("tap");
       if (history.state?.view === "profile") history.back();
       else setActiveView("home", false);
     });
 
-    $("delete-cancel-btn").addEventListener("click", () => closeDeleteModal());
+    $("delete-cancel-btn").addEventListener("click", () => {
+      haptic("tap");
+      closeDeleteModal();
+    });
     deleteModal.addEventListener("click", (e) => {
       if (e.target === deleteModal) closeDeleteModal();
     });
 
-    $("camera-close-btn").addEventListener("click", () => closeCameraModal());
+    $("camera-close-btn").addEventListener("click", () => {
+      haptic("tap");
+      closeCameraModal();
+    });
     cameraModal.addEventListener("click", (e) => {
       if (e.target === cameraModal) closeCameraModal();
     });
 
-    // -------------------- FIREBASE INITIALIZATION --------------------
+    // -------------------- FIREBASE INITIALIZATION (BACKGROUND AUTH CHECK) --------------------
     const resolvedConfig =
       typeof firebaseConfig !== "undefined"
         ? firebaseConfig
         : window.firebaseConfig || window.FIREBASE_CONFIG;
 
     if (!resolvedConfig || !resolvedConfig.apiKey) {
+      appShell.classList.add("hidden");
+      bootScreen.classList.remove("hidden");
       bootScreen.innerHTML = `
         <div class="auth-card">
           <h2 class="auth-title" style="color:var(--danger);">config.js Missing</h2>
@@ -2214,6 +2885,7 @@
 
     // Google Login Button
     $("google-login-btn").addEventListener("click", async () => {
+      haptic("tap");
       const btn = $("google-login-btn");
       const errBox = $("login-error");
       errBox.classList.add("hidden");
@@ -2225,6 +2897,7 @@
         if (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment") {
           await signInWithRedirect(auth, googleProvider);
         } else if (err.code !== "auth/popup-closed-by-user") {
+          haptic("error");
           errBox.textContent = err.message || "Google sign-in failed. Please try again.";
           errBox.classList.remove("hidden");
         }
@@ -2233,7 +2906,7 @@
       }
     });
 
-    // Auth State Listener + Single-Document Firestore onSnapshot (1 Read Total)
+    // Background Auth State Listener + Single-Document Firestore onSnapshot (1 Read Total)
     onAuthStateChanged(auth, async (user) => {
       if (unsubUserDoc) {
         unsubUserDoc();
@@ -2253,6 +2926,13 @@
 
       currentUser = user;
       userDocRef = doc(db, "users", user.uid);
+
+      // Flush any verification completed while auth was resolving in background
+      if (pendingHistorySaves.length) {
+        const queued = [...pendingHistorySaves];
+        pendingHistorySaves = [];
+        queued.forEach((rec) => saveHistoryRecord(rec));
+      }
 
       // Single listener handles Profile + Full Deduplicated History in 1 read
       unsubUserDoc = onSnapshot(
@@ -2296,13 +2976,11 @@
             .filter((item) => item && item.upi_id)
             .sort((a, b) => new Date(b.lastVerifiedAt || b.verified_at || 0) - new Date(a.lastVerifiedAt || a.verified_at || 0));
 
+          saveCachedHistory(historyRecords);
           renderHistoryList();
 
           setupScreen.classList.add("hidden");
           appShell.classList.remove("hidden");
-          if (!history.state) {
-            history.replaceState({ view: "home" }, "", "#home");
-          }
         },
         (err) => {
           console.error("[Firestore] Snapshot error:", err);
@@ -2314,14 +2992,16 @@
 
     // Save Initial Profile Setup
     $("setup-save-btn").addEventListener("click", async () => {
+      haptic("tap");
       const name = $("setup-name-input").value.trim();
       if (!name) {
+        haptic("warn");
         showToast("Please enter your name");
         return;
       }
       const btn = $("setup-save-btn");
       btn.disabled = true;
-      btn.textContent = "Saving...";
+      btn.innerHTML = `<span class="ms-icon">autorenew</span><span>Saving...</span>`;
 
       try {
         const updated = {
@@ -2333,25 +3013,29 @@
         };
         await setDoc(userDocRef, updated, { merge: true });
         saveCachedProfile(updated);
+        haptic("success");
         showToast("Welcome to UPI Verify!");
       } catch (err) {
+        haptic("error");
         showToast("Could not save profile");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Save & Continue";
+        btn.innerHTML = `<span class="ms-icon">check_circle</span><span>Save &amp; Continue</span>`;
       }
     });
 
     // Save Edited Profile
     $("edit-save-btn").addEventListener("click", async () => {
+      haptic("tap");
       const name = $("edit-name-input").value.trim();
       if (!name) {
+        haptic("warn");
         showToast("Name cannot be empty");
         return;
       }
       const btn = $("edit-save-btn");
       btn.disabled = true;
-      btn.textContent = "Saving...";
+      btn.innerHTML = `<span class="ms-icon">autorenew</span><span>Saving...</span>`;
 
       try {
         await updateDoc(userDocRef, {
@@ -2359,31 +3043,39 @@
           updatedAt: new Date().toISOString(),
         });
         saveCachedProfile({ displayName: name });
+        haptic("success");
         showToast("Profile updated");
       } catch (err) {
+        haptic("error");
         showToast("Failed to update profile");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Save Changes";
+        btn.innerHTML = `<span class="ms-icon">save</span><span>Save Changes</span>`;
       }
     });
 
     // Sign Out
     $("logout-btn").addEventListener("click", async () => {
+      haptic("warn");
       localStorage.removeItem(PROFILE_CACHE_KEY);
+      localStorage.removeItem(HISTORY_CACHE_KEY);
       await signOut(auth);
       showToast("Signed out");
     });
 
     // -------------------- QR IMAGE DECODING (MULTI-PASS LOCAL) --------------------
     $("upload-qr-btn").addEventListener("click", () => {
+      haptic("tap");
       qrFileInput.value = "";
       qrFileInput.click();
     });
 
     qrFileInput.addEventListener("change", (e) => {
       const file = e.target.files?.[0];
-      if (file) processQrImageFile(file);
+      if (file) {
+        haptic("scan");
+        processQrImageFile(file);
+      }
     });
 
     // Desktop Drag & Drop + Clipboard Paste
@@ -2403,7 +3095,10 @@
 
     dropzoneCard.addEventListener("drop", (e) => {
       const file = e.dataTransfer?.files?.[0];
-      if (file && file.type.startsWith("image/")) processQrImageFile(file);
+      if (file && file.type.startsWith("image/")) {
+        haptic("scan");
+        processQrImageFile(file);
+      }
     });
 
     window.addEventListener("paste", (e) => {
@@ -2412,7 +3107,10 @@
       for (const item of items) {
         if (item.type.startsWith("image/")) {
           const file = item.getAsFile();
-          if (file) processQrImageFile(file);
+          if (file) {
+            haptic("scan");
+            processQrImageFile(file);
+          }
           break;
         }
       }
@@ -2421,6 +3119,7 @@
     $("open-camera-btn").addEventListener("click", openCameraModal);
 
     $("toggle-manual-btn").addEventListener("click", () => {
+      haptic("tap");
       manualDrawer.classList.toggle("hidden");
       if (!manualDrawer.classList.contains("hidden")) manualInput.focus();
     });
@@ -2428,9 +3127,12 @@
     function triggerManualVerify() {
       const upi = manualInput.value.trim().toLowerCase();
       if (!UPI_REGEX.test(upi)) {
+        haptic("error");
         showToast("Enter a valid UPI ID (e.g. name@oksbi)");
         return;
       }
+      haptic("scan");
+      manualDrawer.classList.add("hidden");
       verifyUpiFlow({ pa: upi, pn: "", am: "", tn: "", mc: "" });
     }
 
@@ -2476,7 +3178,7 @@
 
     async function processQrImageFile(file) {
       if (isVerifying) return;
-      showLoadingState("Decoding QR image locally...", "Reading payment parameters inside your browser");
+      showLoadingState("Decoding QR image locally...", "Reading payment parameters inside your browser", 1, "DECODING_LOCAL_QR");
 
       try {
         let decodedText = await decodeWithJsQrCanvas(file);
@@ -2490,14 +3192,16 @@
         }
 
         if (!decodedText) {
-          showIdleState();
+          haptic("error");
+          showIdleState(true);
           showToast("No readable QR code found in that image");
           return;
         }
 
         handleDecodedQrString(decodedText);
       } catch (err) {
-        showIdleState();
+        haptic("error");
+        showIdleState(true);
         showToast("Could not decode QR image");
       }
     }
@@ -2545,47 +3249,82 @@
     function handleDecodedQrString(decodedText) {
       const qrData = parseUpiQrPayload(decodedText);
       if (!qrData || !UPI_REGEX.test(qrData.pa)) {
-        showIdleState();
+        haptic("error");
+        showIdleState(true);
         showToast("This QR code is not a valid UPI payment QR");
         return;
       }
       verifyUpiFlow(qrData);
     }
 
-    // -------------------- BACKEND VERIFICATION PIPELINE --------------------
-    function showIdleState() {
+    // -------------------- 3-STAGE HOME STATE MACHINE --------------------
+    function resetToScannerHome() {
+      stopAiTypewriter();
+      if (history.state?.stage === "active" && !history.state?.returnTo) {
+        history.back();
+        return;
+      }
+      showIdleState(true);
+      setActiveView("home", true);
+    }
+
+    function showIdleState(syncHistory = false) {
+      stopAiTypewriter();
+      homeStage = "idle";
+      verifyGrid.classList.remove("stage-focused");
+      scannerColumn.classList.remove("hidden");
       panelLoading.classList.add("hidden");
       panelResult.classList.add("hidden");
       panelIdle.classList.remove("hidden");
+      updateHomeNavButton();
+
+      if (syncHistory) {
+        history.replaceState({ view: "home", stage: "idle" }, "", "#home");
+      }
     }
 
-    function showLoadingState(title, sub) {
+    function showLoadingState(title, sub, stepIndex = 1, ticker = "SCANNING_UPI_QR") {
+      stopAiTypewriter();
+      const wasIdle = homeStage === "idle";
+      homeStage = "scanning";
+      verifyGrid.classList.add("stage-focused");
+      scannerColumn.classList.add("hidden");
       panelIdle.classList.add("hidden");
       panelResult.classList.add("hidden");
       panelLoading.classList.remove("hidden");
       loadingStepTitle.textContent = title;
       loadingStepSub.textContent = sub;
+      updateScanStepUI(stepIndex, ticker);
+      updateHomeNavButton();
+
+      if (wasIdle && history.state?.stage !== "active") {
+        history.pushState({ view: "home", stage: "active" }, "", "#verify-result");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     async function verifyUpiFlow(qrData) {
       if (isVerifying) return;
       isVerifying = true;
 
-      showLoadingState("Uploading UPI ID to backend...", `Checking ${qrData.pa}`);
+      showLoadingState("Connecting to verification engine...", `Checking ${qrData.pa}`, 2, "BANK_SWITCH_LOOKUP");
 
       const stepTimers = [
         setTimeout(() => {
-          loadingStepTitle.textContent = "Backend verifying bank account...";
-          loadingStepSub.textContent = "Fetching official registered holder name";
-        }, 1200),
+          loadingStepTitle.textContent = "Verifying registered bank account...";
+          loadingStepSub.textContent = "Fetching official NPCI account holder name";
+          updateScanStepUI(2, "NPCI_HOLDER_FETCH");
+        }, 900),
         setTimeout(() => {
-          loadingStepTitle.textContent = "Generating Gemini AI summary...";
-          loadingStepSub.textContent = "Analyzing risk level and bank details";
-        }, 3200),
+          loadingStepTitle.textContent = "Running Gemini AI risk check...";
+          loadingStepSub.textContent = "Analyzing handle authenticity & safety score";
+          updateScanStepUI(3, "GEMINI_AI_AUDIT");
+        }, 2400),
         setTimeout(() => {
-          loadingStepTitle.textContent = "Waiting for server response...";
-          loadingStepSub.textContent = "Waking cloud engine or waiting on bank switch";
-        }, 6500),
+          loadingStepTitle.textContent = "Finalizing bank verification...";
+          loadingStepSub.textContent = "Waiting on cloud switch response";
+          updateScanStepUI(3, "FINALIZING_SYNC");
+        }, 6200),
       ];
 
       const clearTimers = () => stepTimers.forEach((t) => clearTimeout(t));
@@ -2606,6 +3345,7 @@
         const data = await res.json().catch(() => null);
 
         if (!res.ok || !data || !data.success) {
+          haptic("error");
           renderErrorResult(qrData, data?.message || "response failed");
           return;
         }
@@ -2619,14 +3359,19 @@
           lastVerifiedAt: new Date().toISOString(),
         };
 
-        renderVerificationResult(mergedRecord);
+        renderVerificationResult(mergedRecord, { pushState: false });
 
         // Save/deduplicate in single user document (1 write; overwrites same UPI key)
-        if (userDocRef && data.account_exists) {
-          await saveHistoryRecord(mergedRecord);
+        if (data.account_exists) {
+          if (userDocRef) {
+            await saveHistoryRecord(mergedRecord);
+          } else {
+            pendingHistorySaves.push(mergedRecord);
+          }
         }
       } catch (err) {
         clearTimers();
+        haptic("error");
         renderErrorResult(qrData, err.name === "AbortError" ? "Server timed out" : "response failed");
       } finally {
         isVerifying = false;
@@ -2693,8 +3438,8 @@
       };
     }
 
-    // -------------------- RENDER RESULT & GOOGLE PAY LINK --------------------
-    function buildPayUrl({ upiId, name, amount, note, gpayDirect }) {
+    // -------------------- DIRECT APP PAYMENT LINKS (GPAY / PHONEPE / PAYTM / OTHER) --------------------
+    function buildPayUrl({ upiId, name, amount, note, gpayDirect, app }) {
       const params = new URLSearchParams();
       params.set("pa", upiId);
       if (name) params.set("pn", name);
@@ -2703,18 +3448,51 @@
       params.set("cu", "INR");
 
       const query = params.toString();
-      const isAndroid = /Android/i.test(navigator.userAgent);
+      const ua = navigator.userAgent || "";
+      const isAndroid = /Android/i.test(ua);
+      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+      const targetApp = app || (gpayDirect ? "gpay" : "other");
 
-      if (gpayDirect && isAndroid) {
-        return `intent://pay?${query}#Intent;scheme=upi;package=com.google.android.apps.nbu.paisa.user;end`;
+      const androidPackages = {
+        gpay: "com.google.android.apps.nbu.paisa.user",
+        phonepe: "com.phonepe.app",
+        paytm: "net.one97.paytm",
+      };
+
+      const iosSchemes = {
+        gpay: `tez://upi/pay?${query}`,
+        phonepe: `phonepe://pay?${query}`,
+        paytm: `paytmmp://pay?${query}`,
+      };
+
+      if (isAndroid && androidPackages[targetApp]) {
+        return `intent://pay?${query}#Intent;scheme=upi;package=${androidPackages[targetApp]};end`;
       }
+
+      if (isIOS && iosSchemes[targetApp]) {
+        return iosSchemes[targetApp];
+      }
+
       return `upi://pay?${query}`;
     }
 
-    function renderVerificationResult(record) {
+    function renderVerificationResult(record, options = {}) {
+      stopAiTypewriter();
+      homeStage = "result";
+      verifyGrid.classList.add("stage-focused");
+      scannerColumn.classList.add("hidden");
       panelIdle.classList.add("hidden");
       panelLoading.classList.add("hidden");
       panelResult.classList.remove("hidden");
+      updateHomeNavButton();
+
+      if (options.pushState) {
+        history.pushState(
+          { view: "home", stage: "active", returnTo: options.returnTo || null },
+          "",
+          "#verify-result"
+        );
+      }
 
       const exists = Boolean(record.account_exists);
       const ai = record.ai || {
@@ -2727,15 +3505,40 @@
 
       const riskClass = ["low", "medium", "high"].includes(ai.risk_level) ? ai.risk_level : exists ? "low" : "high";
       const mismatch = exists ? evaluateNameMismatch(record.qr_name, record.account_name) : null;
-      const prefillAmount = record.qr_amount && !Number.isNaN(Number(record.qr_amount)) ? record.qr_amount : "";
+      const prefillAmount = record.qr_amount && !Number.isNaN(Number(record.qr_amount)) && Number(record.qr_amount) > 0
+        ? String(record.qr_amount).trim()
+        : "";
+      const hasLockedAmount = Boolean(prefillAmount);
+      const checkedTime = formatRelativeTime(record.lastVerifiedAt || record.verified_at);
+
+      if (!exists || mismatch?.level === "danger") {
+        haptic("error");
+      } else if (mismatch?.level === "warn" || Number(prefillAmount) > HIGH_VALUE_LIMIT) {
+        haptic("warn");
+      } else {
+        haptic("success");
+      }
+
+      const riskIcon = riskClass === "low" ? "verified_user" : riskClass === "medium" ? "warning" : "dangerous";
 
       panelResult.innerHTML = `
         <div class="result-top-bar">
           <span class="risk-badge ${riskClass}">
-            <span>${riskClass === "low" ? "●" : riskClass === "medium" ? "▲" : "✕"}</span>
+            <span class="ms-icon ms-sm ms-filled">${riskIcon}</span>
             <span>${escapeHtml(ai.badge)}</span>
           </span>
-          <span class="cache-chip">${record.cached ? "⚡ Instant Cache" : "● Live Bank Check"}</span>
+          <span class="cache-chip">
+            <span class="ms-icon ms-sm">${record.cached ? "bolt" : "cell_tower"}</span>
+            <span>${record.cached ? "Instant Cache" : "Live Bank Check"}</span>
+          </span>
+        </div>
+
+        <div class="verified-status-strip ${exists ? "verified" : "unverified"}">
+          <span class="verified-strip-left">
+            <span class="ms-icon ms-filled">${exists ? "check_circle" : "cancel"}</span>
+            <span>${exists ? "Verified Bank Account" : "Not Verified — Account Not Found"}</span>
+          </span>
+          ${checkedTime ? `<span class="verified-strip-time">${escapeHtml(checkedTime)}</span>` : ""}
         </div>
 
         <div class="payee-header">
@@ -2743,25 +3546,35 @@
             <img src="${escapeHtml(record.bank_logo || DEFAULT_BANK_SVG)}" alt="Bank" onerror="this.src='${DEFAULT_BANK_SVG}'" />
           </div>
           <div style="min-width:0;flex:1;">
-            <div class="payee-name">${escapeHtml(record.account_name || (exists ? "Verified Account" : "Account Not Found"))}</div>
+            <div class="payee-name-row">
+              <div class="payee-name">${escapeHtml(record.account_name || (exists ? "Verified Account" : "Account Not Found"))}</div>
+              <span class="ms-icon ms-filled ${exists ? "verified-seal-icon" : "unverified-seal-icon"}" title="${exists ? "Verified Holder" : "Unverified"}">${exists ? "verified" : "gpp_bad"}</span>
+            </div>
             <div class="payee-upi-row">
               <span class="payee-upi">${escapeHtml(record.upi_id)}</span>
-              <button id="copy-upi-btn" class="copy-mini-btn">Copy</button>
+              <button id="copy-upi-btn" class="copy-mini-btn">
+                <span class="ms-icon" style="font-size:13px;">content_copy</span>
+                <span>Copy</span>
+              </button>
             </div>
           </div>
         </div>
 
         <div class="ai-insight-box">
           <div class="ai-insight-label">
-            <span>✨ Gemini AI Summary</span>
+            <span class="ai-label-left">
+              <span class="ms-icon ms-sm ms-filled">auto_awesome</span>
+              <span>Gemini AI Summary</span>
+            </span>
+            <span style="font-size:10px;opacity:0.75;">${escapeHtml(ai.risk_level ? `${ai.risk_level.toUpperCase()} RISK` : "")}</span>
           </div>
-          <div class="ai-insight-text">${escapeHtml(ai.summary)}</div>
+          <div id="ai-insight-text" class="ai-insight-text"></div>
         </div>
 
         ${
           mismatch
             ? `<div class="alert-box ${mismatch.level}">
-                <span style="font-size:17px;">${mismatch.level === "danger" ? "🚨" : "⚠️"}</span>
+                <span class="ms-icon ms-filled alert-icon">${mismatch.level === "danger" ? "gpp_maybe" : "warning"}</span>
                 <div>
                   <div style="font-weight:800;margin-bottom:2px;">${escapeHtml(mismatch.title)}</div>
                   <div>${escapeHtml(mismatch.desc)}</div>
@@ -2773,7 +3586,7 @@
         ${
           !exists
             ? `<div class="alert-box danger">
-                <span style="font-size:17px;">⛔</span>
+                <span class="ms-icon ms-filled alert-icon">block</span>
                 <div>
                   <div style="font-weight:800;margin-bottom:2px;">Do Not Send Money</div>
                   <div>This UPI ID could not be confirmed as an active bank account.</div>
@@ -2784,59 +3597,124 @@
 
         <div class="meta-grid">
           <div class="meta-tile">
-            <div class="meta-k">Bank / PSP</div>
+            <div class="meta-k"><span class="ms-icon" style="font-size:14px;">account_balance</span> Bank / PSP</div>
             <div class="meta-v">${escapeHtml(record.bank_name || "UPI Bank")}</div>
           </div>
           <div class="meta-tile">
-            <div class="meta-k">Account Status</div>
+            <div class="meta-k"><span class="ms-icon" style="font-size:14px;">task_alt</span> Account Status</div>
             <div class="meta-v" style="color:${exists ? "var(--ok)" : "var(--danger)"};">${exists ? "Active &amp; Verified" : "Inactive / Invalid"}</div>
           </div>
+          ${
+            record.qr_name
+              ? `<div class="meta-tile">
+                  <div class="meta-k"><span class="ms-icon" style="font-size:14px;">qr_code</span> QR Payee Label</div>
+                  <div class="meta-v">${escapeHtml(record.qr_name)}</div>
+                </div>`
+              : ""
+          }
+          ${
+            record.handle
+              ? `<div class="meta-tile">
+                  <div class="meta-k"><span class="ms-icon" style="font-size:14px;">alternate_email</span> UPI Handle</div>
+                  <div class="meta-v">${escapeHtml(record.handle)}</div>
+                </div>`
+              : ""
+          }
         </div>
 
         ${
           exists
             ? `<div class="pay-panel">
-                <div class="amount-header">
-                  <label class="field-label" for="pay-amount-input" style="margin:0;">Amount to Pay</label>
-                  ${prefillAmount ? `<span class="qr-prefill-tag">Pre-filled from QR</span>` : ""}
-                </div>
+                ${
+                  hasLockedAmount
+                    ? `<div class="locked-amount-box">
+                        <div class="locked-amount-left">
+                          <span class="locked-amount-label">Checkout Amount</span>
+                          <span class="locked-amount-val">₹${escapeHtml(formatInrAmount(prefillAmount))}</span>
+                        </div>
+                        <span class="qr-prefill-tag">
+                          <span class="ms-icon" style="font-size:14px;">lock</span>
+                          <span>Fixed by QR</span>
+                        </span>
+                      </div>`
+                    : `<div class="amount-header">
+                        <label class="field-label" for="pay-amount-input" style="margin:0;">Amount to Pay</label>
+                      </div>
 
-                <div class="amount-input-wrap">
-                  <span class="rupee-symbol">₹</span>
-                  <input id="pay-amount-input" type="number" inputmode="decimal" min="1" step="any" class="amount-input" placeholder="0" value="${escapeHtml(prefillAmount)}" />
-                </div>
+                      <div class="amount-input-wrap">
+                        <span class="rupee-symbol">₹</span>
+                        <input id="pay-amount-input" type="number" inputmode="decimal" min="1" step="any" class="amount-input" placeholder="0" value="" />
+                      </div>
 
-                <div class="chip-row">
-                  <button type="button" class="amt-chip" data-add-amt="100">+₹100</button>
-                  <button type="button" class="amt-chip" data-add-amt="500">+₹500</button>
-                  <button type="button" class="amt-chip" data-add-amt="1000">+₹1,000</button>
-                  <button type="button" class="amt-chip" data-add-amt="2000">+₹2,000</button>
-                </div>
+                      <div class="chip-row">
+                        <button type="button" class="amt-chip" data-add-amt="100">+₹100</button>
+                        <button type="button" class="amt-chip" data-add-amt="500">+₹500</button>
+                        <button type="button" class="amt-chip" data-add-amt="1000">+₹1,000</button>
+                        <button type="button" class="amt-chip" data-add-amt="2000">+₹2,000</button>
+                      </div>`
+                }
 
                 <div id="high-value-alert" class="alert-box warn ${Number(prefillAmount) > HIGH_VALUE_LIMIT ? "" : "hidden"}">
-                  <span style="font-size:16px;">🛡️</span>
+                  <span class="ms-icon ms-filled alert-icon">shield</span>
                   <div>High-value transfer (&gt;₹2,000). Double-check that you intend to pay <strong>${escapeHtml(record.account_name || record.upi_id)}</strong>.</div>
                 </div>
 
-                <button id="pay-gpay-btn" class="gpay-btn">
-                  <span>Pay with Google Pay</span>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                    <polyline points="12 5 19 12 12 19"></polyline>
-                  </svg>
-                </button>
-
-                <div class="pay-secondary-row">
-                  <button id="pay-other-upi-btn" class="link-btn">Open in Other UPI App</button>
-                  <button id="scan-another-btn" class="link-btn" style="color:var(--accent);">Scan Another</button>
+                <div class="checkout-apps-label">
+                  <span class="ms-icon ms-sm">payments</span>
+                  <span>Pay Directly With</span>
                 </div>
+
+                <div class="upi-apps-grid">
+                  <button id="pay-gpay-btn" type="button" class="upi-app-tile gpay">
+                    <span class="upi-app-badge">
+                      <svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true">
+                        <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.6 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
+                        <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+                        <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+                        <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.2-4.1 5.6l6.2 5.2C41 35.5 44 30.2 44 24c0-1.3-.1-2.4-.4-3.5z"/>
+                      </svg>
+                    </span>
+                    <span class="upi-app-name">GPay</span>
+                  </button>
+
+                  <button id="pay-phonepe-btn" type="button" class="upi-app-tile phonepe">
+                    <span class="upi-app-badge phonepe-bg">
+                      <svg width="24" height="24" viewBox="0 0 36 36" aria-hidden="true">
+                        <text x="50%" y="56%" text-anchor="middle" dominant-baseline="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="800" font-size="19">पे</text>
+                      </svg>
+                    </span>
+                    <span class="upi-app-name">PhonePe</span>
+                  </button>
+
+                  <button id="pay-paytm-btn" type="button" class="upi-app-tile paytm">
+                    <span class="upi-app-badge paytm-bg">
+                      <svg width="34" height="16" viewBox="0 0 72 24" aria-hidden="true">
+                        <text x="2" y="18" fill="#002970" font-family="Inter, sans-serif" font-weight="900" font-size="16">Pay</text>
+                        <text x="34" y="18" fill="#00BAF2" font-family="Inter, sans-serif" font-weight="900" font-size="16">tm</text>
+                      </svg>
+                    </span>
+                    <span class="upi-app-name">Paytm</span>
+                  </button>
+                </div>
+
+                <button id="pay-other-upi-btn" type="button" class="other-upi-checkout-btn">
+                  <span class="ms-icon ms-sm">open_in_new</span>
+                  <span>Pay via Other UPI App</span>
+                </button>
               </div>`
-            : `<button id="scan-another-btn" class="secondary-btn">Scan Another QR</button>`
+            : `<button id="scan-another-btn" class="primary-btn">
+                <span class="ms-icon">qr_code_scanner</span>
+                <span>Scan New QR</span>
+              </button>`
         }
       `;
 
+      // Start AI typewriter animation on the Gemini summary
+      typewriteAiSummary($("ai-insight-text"), ai.summary);
+
       // Wire dynamic buttons inside Result Card
       $("copy-upi-btn")?.addEventListener("click", async () => {
+        haptic("tap");
         try {
           await navigator.clipboard.writeText(record.upi_id);
           showToast("UPI ID copied");
@@ -2846,12 +3724,18 @@
       });
 
       $("scan-another-btn")?.addEventListener("click", () => {
-        showIdleState();
+        haptic("tap");
+        resetToScannerHome();
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
 
       const amtInput = $("pay-amount-input");
       const highValAlert = $("high-value-alert");
+
+      const getCheckoutAmount = () => {
+        if (hasLockedAmount) return prefillAmount;
+        return amtInput ? amtInput.value.trim() : "";
+      };
 
       if (amtInput) {
         const updateHighVal = () => {
@@ -2862,50 +3746,76 @@
 
         panelResult.querySelectorAll("[data-add-amt]").forEach((chip) => {
           chip.addEventListener("click", () => {
+            haptic("light");
             const current = Number(amtInput.value || 0);
             amtInput.value = String(current + Number(chip.dataset.addAmt));
             updateHighVal();
           });
         });
+      }
 
-        const launchPayment = (gpayDirect) => {
-          const amtVal = amtInput.value.trim();
+      if (exists) {
+        const launchPayment = (appKey) => {
+          haptic("tap");
+          const amtVal = getCheckoutAmount();
           const url = buildPayUrl({
             upiId: record.upi_id,
             name: record.account_name || record.qr_name || "",
             amount: amtVal,
             note: record.qr_note || "Verified via UPI Verify",
-            gpayDirect,
+            app: appKey,
+            gpayDirect: appKey === "gpay",
           });
           window.location.href = url;
         };
 
-        $("pay-gpay-btn")?.addEventListener("click", () => launchPayment(true));
-        $("pay-other-upi-btn")?.addEventListener("click", () => launchPayment(false));
+        $("pay-gpay-btn")?.addEventListener("click", () => launchPayment("gpay"));
+        $("pay-phonepe-btn")?.addEventListener("click", () => launchPayment("phonepe"));
+        $("pay-paytm-btn")?.addEventListener("click", () => launchPayment("paytm"));
+        $("pay-other-upi-btn")?.addEventListener("click", () => launchPayment("other"));
       }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function renderErrorResult(qrData, message) {
+      stopAiTypewriter();
+      homeStage = "result";
+      verifyGrid.classList.add("stage-focused");
+      scannerColumn.classList.add("hidden");
       panelIdle.classList.add("hidden");
       panelLoading.classList.add("hidden");
       panelResult.classList.remove("hidden");
+      updateHomeNavButton();
 
       panelResult.innerHTML = `
         <div class="alert-box warn" style="margin-bottom:16px;">
-          <span style="font-size:18px;">⚠️</span>
+          <span class="ms-icon ms-filled alert-icon">cloud_off</span>
           <div>
             <div style="font-weight:800;margin-bottom:3px;">Verification Unavailable</div>
             <div>Backend returned <strong>${escapeHtml(message)}</strong> for <code>${escapeHtml(qrData.pa)}</code>. This does not mean the UPI ID is fake — please retry in a moment.</div>
           </div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <button id="retry-verify-btn" class="primary-btn">Retry Check</button>
-          <button id="cancel-verify-btn" class="secondary-btn">Reset</button>
+          <button id="retry-verify-btn" class="primary-btn">
+            <span class="ms-icon ms-sm">refresh</span>
+            <span>Retry Check</span>
+          </button>
+          <button id="cancel-verify-btn" class="secondary-btn">
+            <span class="ms-icon ms-sm">qr_code_scanner</span>
+            <span>Scan New</span>
+          </button>
         </div>
       `;
 
-      $("retry-verify-btn").addEventListener("click", () => verifyUpiFlow(qrData));
-      $("cancel-verify-btn").addEventListener("click", showIdleState);
+      $("retry-verify-btn").addEventListener("click", () => {
+        haptic("tap");
+        verifyUpiFlow(qrData);
+      });
+      $("cancel-verify-btn").addEventListener("click", () => {
+        haptic("tap");
+        resetToScannerHome();
+      });
     }
 
     // -------------------- HISTORY RENDERING & DELETE --------------------
@@ -2925,7 +3835,9 @@
       if (!filtered.length) {
         historyListEl.innerHTML = `
           <div class="empty-state" style="grid-column:1 / -1;">
-            <div style="font-size:28px;">${q ? "🔍" : "🧾"}</div>
+            <span class="empty-state-icon">
+              <span class="ms-icon ms-lg">${q ? "search_off" : "receipt_long"}</span>
+            </span>
             <h3>${q ? "No matching records" : "No verified UPIs yet"}</h3>
             <p>${q ? "Try searching another name, handle, or bank." : "Every verified QR code you scan will appear here automatically without duplicates."}</p>
           </div>`;
@@ -2940,7 +3852,10 @@
               <img src="${escapeHtml(item.bank_logo || DEFAULT_BANK_SVG)}" alt="Bank" onerror="this.src='${DEFAULT_BANK_SVG}'" />
             </div>
             <div class="history-main" data-open-upi="${escapeHtml(item.upi_id)}">
-              <div class="history-name">${escapeHtml(item.account_name || "Verified Account")}</div>
+              <div class="history-name">
+                <span>${escapeHtml(item.account_name || "Verified Account")}</span>
+                ${item.account_exists !== false ? `<span class="ms-icon ms-filled" style="font-size:15px;color:var(--ok);">verified</span>` : ""}
+              </div>
               <div class="history-upi">${escapeHtml(item.upi_id)}</div>
               <div class="history-sub">
                 <span>${escapeHtml(item.bank_name || "UPI Bank")}</span>
@@ -2949,12 +3864,7 @@
               </div>
             </div>
             <button class="delete-icon-btn" data-delete-upi="${escapeHtml(item.upi_id)}" data-delete-name="${escapeHtml(item.account_name || "")}" aria-label="Delete">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="3 6 5 6 21 6"></polyline>
-                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                <path d="M10 11v6M14 11v6"></path>
-                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-              </svg>
+              <span class="ms-icon">delete</span>
             </button>
           </div>`
         )
@@ -2962,10 +3872,11 @@
 
       historyListEl.querySelectorAll("[data-open-upi]").forEach((el) => {
         el.addEventListener("click", () => {
+          haptic("tap");
           const found = historyRecords.find((r) => r.upi_id === el.dataset.openUpi);
           if (!found) return;
           setActiveView("home", false);
-          renderVerificationResult({ ...found, cached: true });
+          renderVerificationResult({ ...found, cached: true }, { pushState: true, returnTo: "history" });
         });
       });
 
@@ -2981,10 +3892,11 @@
 
     $("delete-confirm-btn").addEventListener("click", async () => {
       if (!pendingDeleteUpi || !userDocRef) return;
+      haptic("error");
       const targetUpi = pendingDeleteUpi;
       const btn = $("delete-confirm-btn");
       btn.disabled = true;
-      btn.textContent = "Deleting...";
+      btn.innerHTML = `<span class="ms-icon ms-sm">autorenew</span><span>Deleting...</span>`;
 
       try {
         await updateDoc(userDocRef, {
@@ -2996,7 +3908,7 @@
         showToast("Failed to delete entry");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Delete";
+        btn.innerHTML = `<span class="ms-icon ms-sm">delete</span><span>Delete</span>`;
       }
     });
   </script>
