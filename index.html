@@ -115,6 +115,9 @@
 
     html, body {
       height: 100%;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
       background-color: var(--bg);
       color: var(--text);
       font-family: var(--font-body);
@@ -261,7 +264,7 @@
       padding-top: 20px;
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
       font-size: 11px;
       color: var(--text-muted);
@@ -446,9 +449,12 @@
       transform: scale(0.98);
     }
 
-    /* ================= APP SHELL (MOBILE + DESKTOP) ================= */
+    /* ================= APP SHELL (MOBILE + DESKTOP — ZERO HORIZONTAL OVERFLOW) ================= */
     .app-shell {
       min-height: 100vh;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
       display: flex;
       background: var(--bg);
     }
@@ -463,6 +469,7 @@
       display: flex;
       flex-direction: column;
       min-width: 0;
+      max-width: 100%;
       background: var(--bg);
     }
 
@@ -476,6 +483,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      width: 100%;
+      max-width: 100%;
     }
 
     .brand-row {
@@ -576,14 +585,17 @@
 
     .content-scroll {
       flex: 1;
-      padding: 4px 15px calc(var(--nav-height) + var(--safe-bottom) + 20px);
+      padding: 4px 14px calc(var(--nav-height) + var(--safe-bottom) + 20px);
       width: 100%;
       max-width: 600px;
+      min-width: 0;
       margin: 0 auto;
     }
 
     .view-section {
       animation: fadeUp 0.22s ease;
+      width: 100%;
+      min-width: 0;
     }
 
     @keyframes fadeUp {
@@ -591,15 +603,22 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* ================= VERIFY HOME & 4-STATE SPRING HERO ================= */
+    /* ================= VERIFY HOME & FLAGSHIP 4-STATE SPRING HERO ================= */
     .verify-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 14px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .verify-grid > * {
+      min-width: 0;
+      max-width: 100%;
     }
 
     .verify-grid.stage-focused {
-      grid-template-columns: 1fr !important;
+      grid-template-columns: minmax(0, 1fr) !important;
       max-width: 540px;
       margin: 0 auto;
     }
@@ -610,6 +629,9 @@
       border-radius: var(--radius-lg);
       padding: 18px;
       box-shadow: var(--shadow-sm);
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
     }
 
     .hero-scanner-card {
@@ -624,55 +646,57 @@
       background: var(--accent-soft);
     }
 
-    /* 4-State Morphing Hero Stage with True Spring Physics */
+    /* 4-State Morphing Hero Stage with True Fintech Spring Physics */
     .qr-anim-stage {
-      width: 154px;
-      height: 154px;
+      width: 164px;
+      height: 164px;
       margin: 2px auto 16px;
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
       background: var(--bg);
-      border-radius: 24px;
+      border-radius: 26px;
       border: 1px solid var(--border);
       overflow: hidden;
-      --stage-color: var(--accent);
-      --stage-glow: rgba(37, 99, 235, 0.18);
-      transition: border-color 0.35s ease;
+      --stage-color: #2563EB;
+      --stage-glow: rgba(37, 99, 235, 0.20);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), var(--shadow-sm);
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
     }
 
     .qr-anim-stage[data-hero-state="qr"] {
       --stage-color: #2563EB;
-      --stage-glow: rgba(37, 99, 235, 0.20);
+      --stage-glow: rgba(37, 99, 235, 0.22);
     }
 
     .qr-anim-stage[data-hero-state="upi"] {
       --stage-color: #4F46E5;
-      --stage-glow: rgba(79, 70, 229, 0.22);
+      --stage-glow: rgba(79, 70, 229, 0.24);
     }
 
     .qr-anim-stage[data-hero-state="bank"] {
       --stage-color: #0284C7;
-      --stage-glow: rgba(2, 132, 199, 0.22);
+      --stage-glow: rgba(2, 132, 199, 0.24);
     }
 
     .qr-anim-stage[data-hero-state="verified"] {
       --stage-color: #059669;
-      --stage-glow: rgba(5, 150, 105, 0.24);
+      --stage-glow: rgba(5, 150, 105, 0.26);
+      border-color: rgba(5, 150, 105, 0.34);
     }
 
     .hero-stage-glow {
       position: absolute;
-      inset: 14px;
+      inset: 12px;
       border-radius: 50%;
       background: radial-gradient(circle, var(--stage-glow) 0%, transparent 72%);
-      transition: background 0.4s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: background 0.4s ease, transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
       pointer-events: none;
     }
 
     .qr-anim-stage.is-pinching .hero-stage-glow {
-      transform: scale(0.72);
+      transform: scale(0.68);
     }
 
     .qr-corner {
@@ -685,48 +709,51 @@
       transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.35s ease;
       z-index: 4;
     }
-    .qr-corner.tl { top: 10px; left: 10px; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 8px; }
-    .qr-corner.tr { top: 10px; right: 10px; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 8px; }
-    .qr-corner.bl { bottom: 10px; left: 10px; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 8px; }
-    .qr-corner.br { bottom: 10px; right: 10px; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 8px; }
+    .qr-corner.tl { top: 10px; left: 10px; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 9px; }
+    .qr-corner.tr { top: 10px; right: 10px; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 9px; }
+    .qr-corner.bl { bottom: 10px; left: 10px; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 9px; }
+    .qr-corner.br { bottom: 10px; right: 10px; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 9px; }
 
     /* Reactive bracket pinch during icon morph */
-    .qr-anim-stage.is-pinching .qr-corner.tl { transform: translate(4px, 4px); }
-    .qr-anim-stage.is-pinching .qr-corner.tr { transform: translate(-4px, 4px); }
-    .qr-anim-stage.is-pinching .qr-corner.bl { transform: translate(4px, -4px); }
-    .qr-anim-stage.is-pinching .qr-corner.br { transform: translate(-4px, -4px); }
+    .qr-anim-stage.is-pinching .qr-corner.tl { transform: translate(5px, 5px); }
+    .qr-anim-stage.is-pinching .qr-corner.tr { transform: translate(-5px, 5px); }
+    .qr-anim-stage.is-pinching .qr-corner.bl { transform: translate(5px, -5px); }
+    .qr-anim-stage.is-pinching .qr-corner.br { transform: translate(-5px, -5px); }
 
+    /* Gradient laser scanner beam — active ONLY during QR state */
     .qr-laser {
       position: absolute;
       left: 16px;
       right: 16px;
-      height: 2.5px;
+      height: 26px;
       border-radius: 4px;
-      background: var(--accent);
-      box-shadow: 0 0 12px var(--accent), 0 0 22px var(--accent);
-      animation: scanSweep 2.1s ease-in-out infinite;
-      transition: opacity 0.25s ease;
+      background: linear-gradient(180deg, rgba(37, 99, 235, 0) 0%, rgba(59, 130, 246, 0.28) 84%, #3B82F6 100%);
+      border-bottom: 2.5px solid var(--accent);
+      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.52);
+      animation: scanSweep 1.85s ease-in-out infinite;
+      transition: opacity 0.22s ease;
       z-index: 3;
       pointer-events: none;
     }
 
     .qr-anim-stage:not([data-hero-state="qr"]) .qr-laser {
       opacity: 0;
+      animation-play-state: paused;
     }
 
     @keyframes scanSweep {
-      0%, 100% { top: 20px; opacity: 0.45; }
-      50% { top: calc(100% - 34px); opacity: 1; }
+      0%, 100% { top: 12px; opacity: 0.45; }
+      50% { top: calc(100% - 62px); opacity: 1; }
     }
 
     .hero-morph-wrap {
       position: relative;
-      width: 92px;
-      height: 92px;
+      width: 96px;
+      height: 96px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-top: -10px;
+      margin-top: -16px;
       z-index: 2;
     }
 
@@ -737,14 +764,14 @@
       align-items: center;
       justify-content: center;
       opacity: 0;
-      transform: scale(0.42) rotate(-7deg);
+      transform: scale(0.38) rotate(-8deg);
       filter: blur(4px);
       pointer-events: none;
       will-change: transform, opacity, filter;
       transition:
-        transform 0.46s cubic-bezier(0.34, 1.56, 0.64, 1),
-        opacity 0.28s ease,
-        filter 0.28s ease;
+        transform 0.48s cubic-bezier(0.34, 1.56, 0.64, 1),
+        opacity 0.26s ease,
+        filter 0.26s ease;
     }
 
     .hero-morph-item.active {
@@ -755,26 +782,27 @@
 
     .hero-morph-item.exiting {
       opacity: 0;
-      transform: scale(0.45) rotate(7deg);
+      transform: scale(0.42) rotate(8deg);
       filter: blur(4px);
       transition:
         transform 0.2s cubic-bezier(0.55, 0.06, 0.68, 0.19),
-        opacity 0.18s ease,
-        filter 0.18s ease;
+        opacity 0.17s ease,
+        filter 0.17s ease;
     }
 
     .qr-svg-pattern {
-      width: 78px;
-      height: 78px;
+      width: 82px;
+      height: 82px;
       color: var(--text);
-      opacity: 0.84;
+      opacity: 0.88;
     }
 
+    /* Pop-up UPI Emblem with dual-chevron fintech accents */
     .hero-upi-badge {
-      width: 82px;
-      height: 46px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #4F46E5 0%, #2563EB 100%);
+      width: 92px;
+      height: 50px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #312E81 0%, #4F46E5 55%, #2563EB 100%);
       color: #FFFFFF;
       display: flex;
       align-items: center;
@@ -782,63 +810,151 @@
       gap: 4px;
       font-family: var(--font-display);
       font-weight: 800;
-      font-size: 20px;
+      font-size: 21px;
       letter-spacing: 1px;
-      box-shadow: 0 10px 24px rgba(79, 70, 229, 0.34);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 12px 26px rgba(79, 70, 229, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .hero-upi-badge::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -60%;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+      transform: skewX(-22deg);
+      animation: upiGlint 1.8s ease-out infinite;
+    }
+
+    @keyframes upiGlint {
+      0% { left: -65%; }
+      65%, 100% { left: 135%; }
     }
 
     .hero-icon-orb {
-      width: 72px;
-      height: 72px;
-      border-radius: 22px;
+      width: 74px;
+      height: 74px;
+      border-radius: 23px;
       display: flex;
       align-items: center;
       justify-content: center;
       color: #FFFFFF;
       position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.22);
     }
 
     .hero-icon-orb.bank-orb {
-      background: linear-gradient(135deg, #0284C7 0%, #2563EB 100%);
-      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.34);
+      background: linear-gradient(135deg, #0369A1 0%, #0284C7 50%, #2563EB 100%);
+      box-shadow: 0 12px 26px rgba(2, 132, 199, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .hero-bank-orbit {
+      position: absolute;
+      inset: -8px;
+      border-radius: 28px;
+      border: 2px dashed rgba(56, 189, 248, 0.55);
+      animation: bankOrbitSpin 6s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes bankOrbitSpin {
+      to { transform: rotate(360deg); }
     }
 
     .hero-icon-orb.verified-orb {
       background: linear-gradient(135deg, #059669 0%, #10B981 100%);
-      box-shadow: 0 10px 24px rgba(5, 150, 105, 0.36);
+      box-shadow: 0 12px 28px rgba(5, 150, 105, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
 
+    .hero-icon-orb.verified-orb::before,
     .hero-icon-orb.verified-orb::after {
       content: "";
       position: absolute;
       inset: -6px;
-      border-radius: 26px;
+      border-radius: 27px;
       border: 2px solid rgba(16, 185, 129, 0.55);
-      animation: heroVerifyPulse 1.3s ease-out infinite;
+      animation: heroVerifyPulse 1.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      pointer-events: none;
+    }
+
+    .hero-icon-orb.verified-orb::after {
+      animation-delay: 0.75s;
     }
 
     @keyframes heroVerifyPulse {
       0% { transform: scale(0.92); opacity: 0.85; }
-      100% { transform: scale(1.22); opacity: 0; }
+      100% { transform: scale(1.28); opacity: 0; }
+    }
+
+    /* Animated SVG stroke-drawing checkmark on Verified state */
+    .hero-check-svg {
+      width: 40px;
+      height: 40px;
+    }
+
+    .hero-check-path {
+      stroke: #FFFFFF;
+      stroke-width: 3.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      transition: stroke-dashoffset 0.15s ease;
+    }
+
+    .hero-morph-item.active .hero-check-path {
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.14s;
+    }
+
+    .hero-stage-footer {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      z-index: 4;
     }
 
     .hero-stage-chip {
-      position: absolute;
-      bottom: 9px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 3px 10px;
+      padding: 2.5px 10px;
       border-radius: 999px;
       background: var(--surface);
       border: 1px solid var(--border);
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.25px;
       color: var(--stage-color, var(--accent));
       white-space: nowrap;
-      z-index: 4;
       box-shadow: var(--shadow-sm);
       transition: color 0.3s ease;
+    }
+
+    .hero-stage-dots {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .hero-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border);
+      transition: width 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.28s ease;
+    }
+
+    .hero-dot.active {
+      width: 12px;
+      background: var(--stage-color, var(--accent));
     }
 
     .hero-title {
@@ -858,7 +974,7 @@
 
     .quick-actions-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       margin-top: 10px;
     }
@@ -901,6 +1017,7 @@
     .manual-box .text-input {
       height: 44px;
       font-size: 14px;
+      min-width: 0;
     }
 
     .manual-go-btn {
@@ -974,6 +1091,8 @@
       border-radius: 20px;
       overflow: hidden;
       min-height: 132px;
+      width: 100%;
+      max-width: 100%;
       box-shadow: var(--shadow-md);
       touch-action: pan-y;
       cursor: grab;
@@ -1081,6 +1200,7 @@
       display: flex;
       align-items: center;
       gap: 13px;
+      min-width: 0;
     }
 
     .banner-icon-glass {
@@ -1235,7 +1355,7 @@
     }
 
     .skel-circle { width: 50px; height: 50px; border-radius: 14px; flex-shrink: 0; }
-    .skel-lines { flex: 1; display: grid; gap: 7px; }
+    .skel-lines { flex: 1; display: grid; gap: 7px; min-width: 0; }
     .skel-h1 { height: 18px; width: 72%; }
     .skel-h2 { height: 13px; width: 52%; }
 
@@ -1251,25 +1371,28 @@
     .skel-ai-lines { display: grid; gap: 8px; }
     .skel-ai-line { height: 11px; border-radius: 6px; }
 
-    .skel-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 14px; }
+    .skel-meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 14px; }
     .skel-meta { height: 52px; border-radius: 12px; }
-    .skel-apps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 10px; }
+    .skel-meta.full-width { grid-column: 1 / -1; }
+    .skel-apps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-bottom: 10px; }
     .skel-app-tile { height: 74px; border-radius: 14px; }
     .skel-btn { height: 44px; width: 100%; border-radius: 13px; }
 
     /* ================= VERIFIED RESULT & PRO CHECKOUT CARD ================= */
     .result-card-anim {
       animation: fadeUp 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-      padding: 17px;
+      padding: 16px;
+      overflow: hidden;
     }
 
     .result-top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 11px;
+      margin-bottom: 10px;
       gap: 8px;
       flex-wrap: wrap;
+      max-width: 100%;
     }
 
     .risk-badge {
@@ -1280,6 +1403,7 @@
       border-radius: 999px;
       font-size: 11.5px;
       font-weight: 700;
+      max-width: 100%;
     }
 
     .risk-badge.low { background: var(--ok-soft); color: var(--ok); }
@@ -1296,6 +1420,7 @@
       background: var(--surface-soft);
       padding: 5px 9px;
       border-radius: 999px;
+      white-space: nowrap;
     }
 
     .verified-status-strip {
@@ -1305,9 +1430,11 @@
       gap: 8px;
       padding: 9px 12px;
       border-radius: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       font-size: 12px;
       font-weight: 700;
+      width: 100%;
+      min-width: 0;
     }
 
     .verified-status-strip.verified {
@@ -1333,6 +1460,13 @@
       align-items: center;
       gap: 6px;
       min-width: 0;
+      flex: 1;
+    }
+
+    .verified-strip-left > span:last-child {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .verified-strip-time {
@@ -1365,9 +1499,11 @@
       gap: 8px;
       padding: 8px 12px;
       border-radius: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 11px;
       font-size: 11.5px;
       font-weight: 700;
+      width: 100%;
+      min-width: 0;
     }
 
     .merchant-legit-strip.signed {
@@ -1392,33 +1528,46 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      min-width: 0;
+      flex: 1;
+      line-height: 1.3;
     }
 
     .merchant-legit-tag {
       font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.3px;
-      padding: 2px 7px;
+      padding: 3px 7px;
       border-radius: 6px;
       background: rgba(255, 255, 255, 0.55);
       color: inherit;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     html[data-theme="dark"] .merchant-legit-tag {
       background: rgba(0, 0, 0, 0.25);
     }
 
-    /* Single-Line Auto-Sizing Payee Header */
+    /* Single-Line Auto-Sizing Payee Header (Strict Zero-Overflow) */
     .payee-header {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 12px;
+      gap: 11px;
+      margin-bottom: 11px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .payee-identity {
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
     }
 
     .bank-logo-box {
-      width: 50px;
-      height: 50px;
+      width: 48px;
+      height: 48px;
       border-radius: 14px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
@@ -1447,23 +1596,25 @@
     }
 
     .payee-name {
-      font-size: 18.5px;
+      font-size: 18px;
       font-weight: 800;
       letter-spacing: -0.35px;
-      line-height: 1.2;
+      line-height: 1.22;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       min-width: 0;
+      flex: 0 1 auto;
     }
 
-    .payee-name.len-md { font-size: 16.5px; }
-    .payee-name.len-lg { font-size: 14.5px; letter-spacing: -0.25px; }
-    .payee-name.len-xl { font-size: 13px; letter-spacing: -0.2px; }
+    .payee-name.len-md { font-size: 16px; letter-spacing: -0.3px; }
+    .payee-name.len-lg { font-size: 14px; letter-spacing: -0.25px; }
+    .payee-name.len-xl { font-size: 12.5px; letter-spacing: -0.2px; }
+    .payee-name.len-xxl { font-size: 11.5px; letter-spacing: -0.15px; }
 
     .verified-seal-icon {
       color: var(--ok);
-      font-size: 20px;
+      font-size: 19px;
       display: inline-flex;
       flex-shrink: 0;
       animation: popSeal 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -1471,14 +1622,14 @@
 
     .unverified-seal-icon {
       color: var(--danger);
-      font-size: 20px;
+      font-size: 19px;
       display: inline-flex;
       flex-shrink: 0;
     }
 
     .fallback-seal-icon {
       color: var(--warn);
-      font-size: 20px;
+      font-size: 19px;
       display: inline-flex;
       flex-shrink: 0;
     }
@@ -1495,6 +1646,7 @@
       margin-top: 3px;
       flex-wrap: nowrap;
       min-width: 0;
+      max-width: 100%;
     }
 
     .payee-upi {
@@ -1505,29 +1657,37 @@
       overflow: hidden;
       text-overflow: ellipsis;
       min-width: 0;
+      flex: 0 1 auto;
     }
+
+    .payee-upi.upi-md { font-size: 11.5px; }
+    .payee-upi.upi-lg { font-size: 10.5px; letter-spacing: -0.2px; }
+    .payee-upi.upi-xl { font-size: 9.8px; letter-spacing: -0.25px; }
 
     .copy-mini-btn {
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       color: var(--accent);
       background: var(--accent-soft);
-      padding: 3px 8px;
+      padding: 3px 7px;
       border-radius: 7px;
       flex-shrink: 0;
+      white-space: nowrap;
     }
 
     /* Fixed-Height 3-Line AI Insight Box (Zero Vertical Layout Jump) */
     .ai-insight-box {
-      padding: 12px 14px;
+      padding: 11px 13px;
       border-radius: 14px;
       background: var(--bg);
       border: 1px solid var(--border);
-      margin-bottom: 12px;
+      margin-bottom: 11px;
       position: relative;
+      width: 100%;
+      min-width: 0;
     }
 
     .ai-insight-label {
@@ -1540,7 +1700,7 @@
       text-transform: uppercase;
       letter-spacing: 0.55px;
       color: var(--accent);
-      margin-bottom: 7px;
+      margin-bottom: 6px;
     }
 
     .ai-label-left {
@@ -1550,7 +1710,7 @@
     }
 
     .ai-fixed-stage {
-      height: 60px; /* Strictly locked to 3 lines (3 * 20px) so layout never jumps */
+      height: 54px; /* Strictly locked to 3 compact lines (3 * 18px) so layout never jumps */
       position: relative;
       overflow: hidden;
     }
@@ -1561,7 +1721,7 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 9px;
+      gap: 8px;
       transition: opacity 0.25s ease;
     }
 
@@ -1571,19 +1731,20 @@
     }
 
     .ai-skel-bar {
-      height: 11px;
+      height: 10px;
       border-radius: 6px;
     }
 
     .ai-insight-text {
-      font-size: 13px;
-      line-height: 20px;
+      font-size: 12.8px;
+      line-height: 18px;
       color: var(--text);
-      height: 60px;
+      height: 54px;
       overflow: hidden;
       display: -webkit-box;
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
+      word-break: break-word;
     }
 
     .ai-stream-word {
@@ -1606,6 +1767,9 @@
       display: flex;
       gap: 9px;
       align-items: flex-start;
+      width: 100%;
+      min-width: 0;
+      word-break: break-word;
     }
 
     .alert-box.warn {
@@ -1629,9 +1793,11 @@
 
     .meta-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
-      margin-bottom: 13px;
+      margin-bottom: 12px;
+      width: 100%;
+      min-width: 0;
     }
 
     .meta-tile {
@@ -1640,6 +1806,11 @@
       border-radius: 12px;
       padding: 9px 11px;
       min-width: 0;
+      max-width: 100%;
+    }
+
+    .meta-tile.full-width {
+      grid-column: 1 / -1;
     }
 
     .meta-k {
@@ -1659,6 +1830,14 @@
       text-overflow: ellipsis;
     }
 
+    .meta-tile.full-width .meta-v {
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+      word-break: break-word;
+      line-height: 1.35;
+    }
+
     /* Read-only QR Note Row (Rendered ONLY when QR contains tn) */
     .qr-note-readonly {
       display: flex;
@@ -1668,9 +1847,11 @@
       border-radius: 12px;
       background: var(--bg);
       border: 1px solid var(--border);
-      margin-bottom: 13px;
+      margin-bottom: 12px;
       font-size: 12.5px;
       line-height: 1.4;
+      width: 100%;
+      min-width: 0;
     }
 
     .qr-note-label {
@@ -1690,8 +1871,10 @@
 
     /* ================= PROFESSIONAL CHECKOUT PAY SECTION ================= */
     .pay-panel {
-      padding-top: 13px;
+      padding-top: 12px;
       border-top: 1px solid var(--border);
+      width: 100%;
+      min-width: 0;
     }
 
     .amount-header {
@@ -1711,12 +1894,15 @@
       background: var(--ok-soft);
       padding: 4px 9px;
       border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .locked-amount-box {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       background: var(--bg);
       border: 1.5px solid rgba(5, 150, 105, 0.32);
       border-radius: 15px;
@@ -1728,6 +1914,7 @@
       display: flex;
       flex-direction: column;
       gap: 2px;
+      min-width: 0;
     }
 
     .locked-amount-label {
@@ -1773,6 +1960,7 @@
 
     .amount-input {
       width: 100%;
+      min-width: 0;
       border: none;
       background: transparent;
       outline: none;
@@ -1783,13 +1971,13 @@
 
     .chip-row {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 7px;
       margin-bottom: 12px;
     }
 
     .amt-chip {
-      padding: 7px 6px;
+      padding: 7px 4px;
       border-radius: 10px;
       background: var(--grad-secondary);
       border: 1px solid var(--border);
@@ -1798,6 +1986,7 @@
       color: var(--text);
       text-align: center;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
       transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
@@ -1826,7 +2015,7 @@
 
     .upi-apps-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 9px;
       margin-bottom: 10px;
     }
@@ -1835,13 +2024,14 @@
       background: var(--grad-secondary);
       border: 1.5px solid var(--border);
       border-radius: 15px;
-      padding: 11px 8px 10px;
+      padding: 11px 6px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 7px;
       box-shadow: var(--shadow-sm);
+      min-width: 0;
       transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
     }
 
@@ -2015,6 +2205,7 @@
 
     .history-list {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 10px;
     }
 
@@ -2026,6 +2217,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      min-width: 0;
       transition: border-color 0.16s ease, transform 0.12s ease;
     }
 
@@ -2095,7 +2287,7 @@
       margin-top: 3px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
@@ -2164,11 +2356,12 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     .theme-seg {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
       background: var(--bg);
       padding: 5px;
@@ -2202,7 +2395,7 @@
       border-top: 1px solid var(--border);
       padding: 8px 18px calc(8px + var(--safe-bottom));
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
     }
 
@@ -2287,7 +2480,7 @@
 
     .modal-actions {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
 
@@ -2511,7 +2704,7 @@
       }
 
       .verify-grid {
-        grid-template-columns: 420px 1fr;
+        grid-template-columns: 420px minmax(0, 1fr);
         gap: 24px;
         align-items: start;
       }
@@ -2693,40 +2886,70 @@
                   <span class="qr-laser"></span>
 
                   <div class="hero-morph-wrap">
-                    <!-- State 0: QR Code -->
+                    <!-- State 0: Precision QR Code (Laser Scan Only Here) -->
                     <div class="hero-morph-item active" data-morph-idx="0">
-                      <svg class="qr-svg-pattern" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="3" width="6" height="6" rx="1"></rect>
-                        <rect x="15" y="3" width="6" height="6" rx="1"></rect>
-                        <rect x="3" y="15" width="6" height="6" rx="1"></rect>
-                        <rect x="5" y="5" width="2" height="2" fill="currentColor"></rect>
-                        <rect x="17" y="5" width="2" height="2" fill="currentColor"></rect>
-                        <rect x="5" y="17" width="2" height="2" fill="currentColor"></rect>
-                        <path d="M15 15h2v2h-2zM19 15h2v2h-2zM15 19h2v2h-2zM19 19h2v2h-2zM11 3v4M11 11h2M11 15v6M3 11h4"></path>
+                      <svg class="qr-svg-pattern" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                        <!-- Top-Left Finder -->
+                        <rect x="3" y="3" width="10" height="10" rx="2.2" stroke="currentColor" stroke-width="2.2"></rect>
+                        <rect x="6.2" y="6.2" width="3.6" height="3.6" rx="0.8" fill="currentColor"></rect>
+                        <!-- Top-Right Finder -->
+                        <rect x="23" y="3" width="10" height="10" rx="2.2" stroke="currentColor" stroke-width="2.2"></rect>
+                        <rect x="26.2" y="6.2" width="3.6" height="3.6" rx="0.8" fill="currentColor"></rect>
+                        <!-- Bottom-Left Finder -->
+                        <rect x="3" y="23" width="10" height="10" rx="2.2" stroke="currentColor" stroke-width="2.2"></rect>
+                        <rect x="6.2" y="26.2" width="3.6" height="3.6" rx="0.8" fill="currentColor"></rect>
+                        <!-- Data Matrix Modules -->
+                        <rect x="16.5" y="4" width="3" height="3" rx="0.7" fill="currentColor"></rect>
+                        <rect x="16.5" y="10" width="3" height="3" rx="0.7" fill="currentColor"></rect>
+                        <rect x="4" y="16.5" width="3" height="3" rx="0.7" fill="currentColor"></rect>
+                        <rect x="10" y="16.5" width="3" height="3" rx="0.7" fill="currentColor"></rect>
+                        <rect x="16.5" y="16.5" width="4" height="4" rx="1" fill="#2563EB"></rect>
+                        <rect x="23.5" y="16.5" width="3" height="3" rx="0.7" fill="currentColor"></rect>
+                        <rect x="29.5" y="16.5" width="3" height="3" rx="0.7" fill="currentColor"></rect>
+                        <rect x="16.5" y="23.5" width="3" height="3" rx="0.7" fill="currentColor"></rect>
+                        <rect x="23.5" y="23.5" width="3.5" height="3.5" rx="0.8" fill="currentColor"></rect>
+                        <rect x="29.5" y="23.5" width="3" height="3" rx="0.7" fill="currentColor"></rect>
+                        <rect x="16.5" y="29.5" width="3" height="3" rx="0.7" fill="currentColor"></rect>
+                        <rect x="23.5" y="29.5" width="3" height="3" rx="0.7" fill="currentColor"></rect>
+                        <rect x="29.5" y="29.5" width="3" height="3" rx="0.7" fill="#2563EB"></rect>
                       </svg>
                     </div>
-                    <!-- State 1: UPI Emblem -->
+                    <!-- State 1: Pop-up UPI Dual-Chevron Emblem -->
                     <div class="hero-morph-item" data-morph-idx="1">
                       <div class="hero-upi-badge">
                         <span>UPI</span>
-                        <span class="ms-icon ms-sm" style="color:#93C5FD;">double_arrow</span>
+                        <svg width="20" height="18" viewBox="0 0 24 20" fill="none" aria-hidden="true">
+                          <path d="M5 3L12.5 10L5 17" stroke="#F59E0B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                          <path d="M12.5 3L20 10L12.5 17" stroke="#34D399" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
                       </div>
                     </div>
-                    <!-- State 2: Official Bank -->
+                    <!-- State 2: Official Bank Orbit -->
                     <div class="hero-morph-item" data-morph-idx="2">
                       <div class="hero-icon-orb bank-orb">
+                        <span class="hero-bank-orbit"></span>
                         <span class="ms-icon ms-filled" style="font-size:36px;">account_balance</span>
                       </div>
                     </div>
-                    <!-- State 3: Verified Checkmark -->
+                    <!-- State 3: Animated Stroke-Draw Verified Checkmark -->
                     <div class="hero-morph-item" data-morph-idx="3">
                       <div class="hero-icon-orb verified-orb">
-                        <span class="ms-icon ms-filled" style="font-size:38px;">verified</span>
+                        <svg class="hero-check-svg" viewBox="0 0 36 36" aria-hidden="true">
+                          <path class="hero-check-path" d="M9.5 18.5L15.5 24.5L27 12.5" />
+                        </svg>
                       </div>
                     </div>
                   </div>
 
-                  <span id="hero-stage-chip" class="hero-stage-chip">Scan QR</span>
+                  <div class="hero-stage-footer">
+                    <span id="hero-stage-chip" class="hero-stage-chip">Scan QR</span>
+                    <div id="hero-stage-dots" class="hero-stage-dots" aria-hidden="true">
+                      <span class="hero-dot active" data-dot-idx="0"></span>
+                      <span class="hero-dot" data-dot-idx="1"></span>
+                      <span class="hero-dot" data-dot-idx="2"></span>
+                      <span class="hero-dot" data-dot-idx="3"></span>
+                    </div>
+                  </div>
                 </div>
 
                 <h2 class="hero-title">Verify Any UPI QR</h2>
@@ -2821,6 +3044,7 @@
                 </div>
 
                 <div class="skel-meta-grid">
+                  <div class="skel skel-meta full-width"></div>
                   <div class="skel skel-meta"></div>
                   <div class="skel skel-meta"></div>
                 </div>
@@ -3039,7 +3263,7 @@
         `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="12" fill="#2563EB" fill-opacity="0.12"/><path d="M12 34h24M15 30V20M21 30V20M27 30V20M33 30V20M11 20l13-8 13 8H11z" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`
       );
 
-    // -------------------- FRONTEND FALLBACK BANK & MCC DIRECTORY --------------------
+    // -------------------- FRONTEND FALLBACK & BUSINESS BANK DIRECTORY --------------------
     const DEFAULT_FAVICON_LOGO =
       "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.npci.org.in&size=128";
 
@@ -3048,18 +3272,30 @@
     }
 
     const HANDLE_BANK_MAP = {
+      // Google Pay Personal & Business
       oksbi: { bank: "State Bank of India (Google Pay)", domain: "sbi.co.in" },
       okhdfcbank: { bank: "HDFC Bank (Google Pay)", domain: "hdfcbank.com" },
       okicici: { bank: "ICICI Bank (Google Pay)", domain: "icicibank.com" },
       okaxis: { bank: "Axis Bank (Google Pay)", domain: "axisbank.com" },
+      okbizaxis: { bank: "Axis Bank (Google Pay Business)", domain: "axisbank.com" },
+      okbizicici: { bank: "ICICI Bank (Google Pay Business)", domain: "icicibank.com" },
+      okbizhdfcbank: { bank: "HDFC Bank (Google Pay Business)", domain: "hdfcbank.com" },
+      okbizsbi: { bank: "State Bank of India (Google Pay Business)", domain: "sbi.co.in" },
+
+      // PhonePe Personal & Business
       ybl: { bank: "Yes Bank (PhonePe)", domain: "yesbank.in" },
       ibl: { bank: "ICICI Bank (PhonePe)", domain: "icicibank.com" },
       axl: { bank: "Axis Bank (PhonePe)", domain: "axisbank.com" },
+
+      // Paytm Personal & Merchant
       paytm: { bank: "Paytm Payments Bank", domain: "paytm.com" },
       ptyes: { bank: "Yes Bank (Paytm)", domain: "yesbank.in" },
       ptaxis: { bank: "Axis Bank (Paytm)", domain: "axisbank.com" },
       pthdfc: { bank: "HDFC Bank (Paytm)", domain: "hdfcbank.com" },
       ptsbi: { bank: "State Bank of India (Paytm)", domain: "sbi.co.in" },
+
+      // Merchant & Fintech PSPs
+      bharatpe: { bank: "BharatPe Merchant", domain: "bharatpe.com" },
       apl: { bank: "Axis Bank (Amazon Pay)", domain: "amazon.in" },
       rapl: { bank: "RBL Bank (Amazon Pay)", domain: "rblbank.com" },
       axisb: { bank: "Axis Bank (CRED)", domain: "axisbank.com" },
@@ -3069,6 +3305,15 @@
       jupiteraxis: { bank: "Axis Bank (Jupiter)", domain: "jupiter.money" },
       freecharge: { bank: "Axis Bank (Freecharge)", domain: "freecharge.in" },
       superyes: { bank: "Yes Bank (Super.Money)", domain: "yesbank.in" },
+      waaxis: { bank: "Axis Bank (WhatsApp Pay)", domain: "axisbank.com" },
+      wahdfcbank: { bank: "HDFC Bank (WhatsApp Pay)", domain: "hdfcbank.com" },
+      waicici: { bank: "ICICI Bank (WhatsApp Pay)", domain: "icicibank.com" },
+      wasbi: { bank: "State Bank of India (WhatsApp Pay)", domain: "sbi.co.in" },
+      pingpay: { bank: "Axis Bank (PingPay)", domain: "axisbank.com" },
+      pinelabs: { bank: "Pine Labs Merchant", domain: "pinelabs.com" },
+      razorpay: { bank: "Razorpay Merchant", domain: "razorpay.com" },
+
+      // Direct Banks
       sbi: { bank: "State Bank of India", domain: "sbi.co.in" },
       hdfcbank: { bank: "HDFC Bank", domain: "hdfcbank.com" },
       hdfc: { bank: "HDFC Bank", domain: "hdfcbank.com" },
@@ -3105,11 +3350,6 @@
       hsbc: { bank: "HSBC India", domain: "hsbc.co.in" },
       dbs: { bank: "DBS Bank India", domain: "dbs.com" },
       upi: { bank: "BHIM UPI (NPCI)", domain: "npci.org.in" },
-      bharatpe: { bank: "BharatPe Merchant", domain: "bharatpe.com" },
-      okbizaxis: { bank: "Axis Bank (GPay Business)", domain: "axisbank.com" },
-      okbizicici: { bank: "ICICI Bank (GPay Business)", domain: "icicibank.com" },
-      okbizhdfcbank: { bank: "HDFC Bank (GPay Business)", domain: "hdfcbank.com" },
-      okbizsbi: { bank: "SBI (GPay Business)", domain: "sbi.co.in" },
     };
 
     const MCC_CATEGORY_MAP = {
@@ -3138,6 +3378,7 @@
 
     function resolveBankDetailsLocally(upiId) {
       const parts = String(upiId || "").toLowerCase().split("@");
+      const userPart = (parts[0] || "").trim();
       const handle = (parts[1] || "").trim();
       const match = HANDLE_BANK_MAP[handle];
       if (match) {
@@ -3145,12 +3386,43 @@
           handle: `@${handle}`,
           bank_name: match.bank,
           bank_logo: logoFromDomain(match.domain),
+          matchedLocally: true,
+        };
+      }
+      if (userPart.startsWith("paytmqr") || handle.startsWith("paytm")) {
+        return {
+          handle: handle ? `@${handle}` : "",
+          bank_name: "Paytm Merchant (Paytm Payments Bank)",
+          bank_logo: logoFromDomain("paytm.com"),
+          matchedLocally: true,
+        };
+      }
+      if (userPart.startsWith("bharatpe") || handle.includes("bharatpe")) {
+        return {
+          handle: handle ? `@${handle}` : "",
+          bank_name: "BharatPe Merchant",
+          bank_logo: logoFromDomain("bharatpe.com"),
+          matchedLocally: true,
         };
       }
       return {
         handle: handle ? `@${handle}` : "",
         bank_name: handle ? `${handle.toUpperCase()} (UPI PSP)` : "UPI Bank",
         bank_logo: DEFAULT_FAVICON_LOGO,
+        matchedLocally: false,
+      };
+    }
+
+    // Automatically upgrade generic backend "(UPI PSP)" fallback labels & NPCI logos
+    function enhanceBankDetails(upiId, bankName, bankLogo, handle) {
+      const local = resolveBankDetailsLocally(upiId);
+      const isGenericName = !bankName || /\(upi psp\)/i.test(bankName) || /^upi bank$/i.test(bankName.trim());
+      const isGenericLogo = !bankLogo || bankLogo.includes("npci.org.in");
+
+      return {
+        bank_name: isGenericName && local.matchedLocally ? local.bank_name : bankName || local.bank_name,
+        bank_logo: isGenericLogo && local.matchedLocally ? local.bank_logo : bankLogo || local.bank_logo,
+        handle: handle || local.handle,
       };
     }
 
@@ -3172,7 +3444,7 @@
       { cat: "SMART MATCH", icon: "spellcheck", title: "Indian Name Intelligence", desc: "Recognizes initials, word order, honorifics, and minor spelling shifts without false alerts." },
       { cat: "MERCHANT", icon: "storefront", title: "Merchant ID Detection", desc: "Identifies verified commercial QRs using embedded Merchant Category and Org IDs." },
       { cat: "INTEGRITY", icon: "workspace_premium", title: "QR Digital Signature Audit", desc: "Validates cryptographic signature structure on signed merchant QR payloads." },
-      { cat: "DIRECTORY", icon: "account_balance_wallet", title: "45+ Indian Banks & PSPs", desc: "Instantly resolves the backing bank name and official logo from any UPI handle." },
+      { cat: "DIRECTORY", icon: "account_balance_wallet", title: "50+ Indian Banks & PSPs", desc: "Instantly resolves the backing bank name and official logo from any personal or business handle." },
       { cat: "BILL LOCK", icon: "lock", title: "Locked QR Amount Protection", desc: "Prevents accidental amount edits whenever a merchant QR embeds a fixed invoice total." },
       { cat: "SAFETY", icon: "shield", title: "High-Value Transfer Shield", desc: "Prompts a clear double-check confirmation before transfers above ₹2,000." },
       { cat: "COMPLIANCE", icon: "rule", title: "UPI ₹1,00,000 Limit Guard", desc: "Checks entered amounts against standard UPI per-transaction limits in real time." },
@@ -3234,6 +3506,7 @@
 
     const heroAnimStage = $("hero-anim-stage");
     const heroStageChip = $("hero-stage-chip");
+    const heroStageDots = $("hero-stage-dots");
     const featureBannerShell = $("feature-banner-shell");
     const featureBannerBg = $("feature-banner-bg");
     const featureBannerContent = $("feature-banner-content");
@@ -3421,6 +3694,11 @@
         prevEl.classList.remove("exiting");
         heroAnimStage.setAttribute("data-hero-state", HERO_STATES[nextIdx].key);
         if (heroStageChip) heroStageChip.textContent = HERO_STATES[nextIdx].label;
+        if (heroStageDots) {
+          heroStageDots.querySelectorAll(".hero-dot").forEach((dot) => {
+            dot.classList.toggle("active", Number(dot.dataset.dotIdx) === nextIdx);
+          });
+        }
         nextEl.classList.add("active");
         heroAnimStage.classList.remove("is-pinching");
       }, 190);
@@ -3693,9 +3971,18 @@
 
     function getPayeeNameSizeClass(name) {
       const len = String(name || "").trim().length;
-      if (len > 32) return "len-xl";
-      if (len > 24) return "len-lg";
-      if (len > 17) return "len-md";
+      if (len > 34) return "len-xxl";
+      if (len > 27) return "len-xl";
+      if (len > 21) return "len-lg";
+      if (len > 15) return "len-md";
+      return "";
+    }
+
+    function getUpiIdSizeClass(upiId) {
+      const len = String(upiId || "").trim().length;
+      if (len > 30) return "upi-xl";
+      if (len > 24) return "upi-lg";
+      if (len > 18) return "upi-md";
       return "";
     }
 
@@ -4443,8 +4730,12 @@
       // Tier 1: Restore previously verified bank record from local History cache if available
       const savedHit = historyRecords.find((r) => (r.upi_id || "").toLowerCase() === qrData.pa.toLowerCase());
       if (savedHit && savedHit.account_exists) {
+        const upgraded = enhanceBankDetails(qrData.pa, savedHit.bank_name, savedHit.bank_logo, savedHit.handle);
         return {
           ...savedHit,
+          bank_name: upgraded.bank_name,
+          bank_logo: upgraded.bank_logo,
+          handle: upgraded.handle,
           cached: true,
           fallback_restored_history: true,
           qr_name: qrData.pn || savedHit.qr_name || "",
@@ -4613,13 +4904,13 @@
           return;
         }
 
-        // Guard against blank bank name / logo from API by filling from local directory
-        const localBank = resolveBankDetailsLocally(qrData.pa);
+        // Upgrade generic "(UPI PSP)" labels & NPCI logos with our richer business/bank directory
+        const bankDetails = enhanceBankDetails(qrData.pa, data.bank_name, data.bank_logo, data.handle);
         const mergedRecord = {
           ...data,
-          bank_name: data.bank_name || localBank.bank_name,
-          bank_logo: data.bank_logo || localBank.bank_logo,
-          handle: data.handle || localBank.handle,
+          bank_name: bankDetails.bank_name,
+          bank_logo: bankDetails.bank_logo,
+          handle: bankDetails.handle,
           qr_name: qrData.pn || "",
           qr_amount: qrData.am || "",
           qr_note: qrData.tn || "",
@@ -4683,7 +4974,7 @@
       }
     }
 
-    // -------------------- SMART INDIAN NAME MATCHER (ZERO FALSE ALARMS) --------------------
+    // -------------------- SMART INDIAN NAME MATCHER (ZERO FALSE ALARMS ON PSP MERCHANT QRS) --------------------
     function levenshteinDistance(a, b) {
       if (a === b) return 0;
       if (!a.length) return b.length;
@@ -4709,8 +5000,54 @@
       return dist <= allowed;
     }
 
+    const GENERIC_PSP_LABELS = new Set([
+      "google pay merchant",
+      "googlepay merchant",
+      "gpay merchant",
+      "google pay business",
+      "phonepe merchant",
+      "phonepe",
+      "paytm merchant",
+      "paytm",
+      "paytm business",
+      "bharatpe merchant",
+      "bharatpe",
+      "amazon pay merchant",
+      "amazon pay",
+      "bhim merchant",
+      "bhim upi",
+      "upi merchant",
+      "verified merchant",
+      "merchant",
+      "razorpay merchant",
+      "pinelabs merchant",
+      "pine labs merchant",
+      "cred merchant",
+      "navi merchant",
+      "freecharge merchant",
+      "mobikwik merchant",
+      "whatsapp pay",
+      "upi user",
+    ]);
+
+    function isGenericPspMerchantLabel(qrName) {
+      const cleaned = String(qrName || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (!cleaned) return true;
+      if (GENERIC_PSP_LABELS.has(cleaned)) return true;
+      return /^(google\s*pay|gpay|phonepe|paytm|bharatpe|amazon\s*pay|bhim|upi|razorpay|pinelabs|cred|navi)\b.*\b(merchant|business|user|qr)$/.test(
+        cleaned
+      );
+    }
+
     function evaluateNameMismatch(qrName, bankName) {
       if (!qrName || !bankName) return null;
+
+      // Skip false fraud warnings on standard PSP placeholder merchant labels (e.g. "Google Pay Merchant")
+      if (isGenericPspMerchantLabel(qrName)) return null;
 
       const HONORIFICS = new Set(["mr", "mrs", "ms", "miss", "dr", "shri", "sri", "smt", "kumari", "prof", "m/s", "md", "mohd"]);
 
@@ -4837,32 +5174,80 @@
         );
       }
 
-      const isFallback = Boolean(record.is_fallback);
-      const exists = Boolean(record.account_exists);
+      // Always upgrade generic "(UPI PSP)" names/logos even on older saved history records
+      const resolvedBank = enhanceBankDetails(record.upi_id, record.bank_name, record.bank_logo, record.handle);
+      const enrichedRecord = {
+        ...record,
+        bank_name: resolvedBank.bank_name,
+        bank_logo: resolvedBank.bank_logo,
+        handle: resolvedBank.handle,
+      };
+
+      const isFallback = Boolean(enrichedRecord.is_fallback);
+      const exists = Boolean(enrichedRecord.account_exists);
       const fromHistory = Boolean(options.fromHistory);
 
-      const ai = record.ai || {
+      const ai = enrichedRecord.ai || {
         badge: exists ? "Verified UPI" : "Unverified UPI",
         risk_level: exists ? "low" : "high",
         summary: exists
-          ? `Active UPI account registered under ${record.account_name || record.upi_id}.`
+          ? `Active UPI account registered under ${enrichedRecord.account_name || enrichedRecord.upi_id}.`
           : "This UPI ID does not appear to be linked to an active account.",
       };
 
       const riskClass = ["low", "medium", "high"].includes(ai.risk_level) ? ai.risk_level : exists ? "low" : "high";
-      const mismatch = exists && !isFallback ? evaluateNameMismatch(record.qr_name, record.account_name) : null;
-      const merchantAudit = evaluateMerchantAndSignature(record, Boolean(mismatch));
+      const mismatch = exists && !isFallback ? evaluateNameMismatch(enrichedRecord.qr_name, enrichedRecord.account_name) : null;
+      const merchantAudit = evaluateMerchantAndSignature(enrichedRecord, Boolean(mismatch));
 
       // History cards ALWAYS open with editable amount (ignore stored qr_amount)
       const prefillAmount =
-        !fromHistory && record.qr_amount && !Number.isNaN(Number(record.qr_amount)) && Number(record.qr_amount) > 0
-          ? String(record.qr_amount).trim()
+        !fromHistory && enrichedRecord.qr_amount && !Number.isNaN(Number(enrichedRecord.qr_amount)) && Number(enrichedRecord.qr_amount) > 0
+          ? String(enrichedRecord.qr_amount).trim()
           : "";
       const hasLockedAmount = Boolean(prefillAmount);
-      const checkedTime = formatRelativeTime(record.lastVerifiedAt || record.verified_at);
-      const displayHolderName = record.account_name || (exists ? "Verified Account" : "Account Not Found");
+      const checkedTime = formatRelativeTime(enrichedRecord.lastVerifiedAt || enrichedRecord.verified_at);
+      const displayHolderName = enrichedRecord.account_name || (exists ? "Verified Account" : "Account Not Found");
       const nameSizeClass = getPayeeNameSizeClass(displayHolderName);
-      const qrNoteClean = String(record.qr_note || "").trim();
+      const upiSizeClass = getUpiIdSizeClass(enrichedRecord.upi_id);
+      const qrNoteClean = String(enrichedRecord.qr_note || "").trim();
+
+      // Auto-balance sub-tiles beneath the full-width Bank / PSP tile
+      const secondaryTiles = [
+        {
+          icon: "task_alt",
+          label: "Account Status",
+          value: isFallback ? "Local Fallback" : exists ? "Active & Verified" : "Inactive / Invalid",
+          colorStyle: `color:${isFallback ? "var(--warn)" : exists ? "var(--ok)" : "var(--danger)"};`,
+        },
+      ];
+      if (merchantAudit?.merchantId) {
+        secondaryTiles.push({
+          icon: "storefront",
+          label: "Merchant ID",
+          value: merchantAudit.merchantId,
+          colorStyle: "",
+        });
+      }
+      if (enrichedRecord.handle) {
+        secondaryTiles.push({
+          icon: "alternate_email",
+          label: "UPI Handle",
+          value: enrichedRecord.handle,
+          colorStyle: "",
+        });
+      }
+
+      const secondaryTilesHtml = secondaryTiles
+        .map((tile, idx) => {
+          const isOrphanLast = secondaryTiles.length % 2 === 1 && idx === secondaryTiles.length - 1;
+          return `
+            <div class="meta-tile ${isOrphanLast ? "full-width" : ""}">
+              <div class="meta-k"><span class="ms-icon" style="font-size:13px;">${tile.icon}</span> ${escapeHtml(tile.label)}</div>
+              <div class="meta-v" style="${tile.colorStyle}">${escapeHtml(tile.value)}</div>
+            </div>
+          `;
+        })
+        .join("");
 
       if (!exists || mismatch?.level === "danger") {
         haptic("error");
@@ -4894,8 +5279,8 @@
             <span>${escapeHtml(ai.badge)}</span>
           </span>
           <span class="cache-chip">
-            <span class="ms-icon ms-sm">${isFallback ? "offline_bolt" : record.cached ? "bolt" : "cell_tower"}</span>
-            <span>${isFallback ? "Local Check" : record.cached ? "Instant Cache" : "Live Bank Check"}</span>
+            <span class="ms-icon ms-sm">${isFallback ? "offline_bolt" : enrichedRecord.cached ? "bolt" : "cell_tower"}</span>
+            <span>${isFallback ? "Local Check" : enrichedRecord.cached ? "Instant Cache" : "Live Bank Check"}</span>
           </span>
         </div>
 
@@ -4930,15 +5315,15 @@
 
         <div class="payee-header">
           <div class="bank-logo-box">
-            <img src="${escapeHtml(record.bank_logo || DEFAULT_BANK_SVG)}" alt="Bank" onerror="this.src='${DEFAULT_BANK_SVG}'" />
+            <img src="${escapeHtml(enrichedRecord.bank_logo || DEFAULT_BANK_SVG)}" alt="Bank" onerror="this.src='${DEFAULT_BANK_SVG}'" />
           </div>
-          <div style="min-width:0;flex:1;">
+          <div class="payee-identity">
             <div class="payee-name-row">
               <div class="payee-name ${nameSizeClass}" title="${escapeHtml(displayHolderName)}">${escapeHtml(displayHolderName)}</div>
               <span class="ms-icon ms-filled ${sealClass}" title="${sealTitle}">${sealIcon}</span>
             </div>
             <div class="payee-upi-row">
-              <span class="payee-upi">${escapeHtml(record.upi_id)}</span>
+              <span class="payee-upi ${upiSizeClass}" title="${escapeHtml(enrichedRecord.upi_id)}">${escapeHtml(enrichedRecord.upi_id)}</span>
               <button id="copy-upi-btn" class="copy-mini-btn">
                 <span class="ms-icon" style="font-size:12px;">content_copy</span>
                 <span>Copy</span>
@@ -4990,30 +5375,11 @@
         }
 
         <div class="meta-grid">
-          <div class="meta-tile">
+          <div class="meta-tile full-width">
             <div class="meta-k"><span class="ms-icon" style="font-size:13px;">account_balance</span> Bank / PSP</div>
-            <div class="meta-v">${escapeHtml(record.bank_name || "UPI Bank")}</div>
+            <div class="meta-v">${escapeHtml(enrichedRecord.bank_name || "UPI Bank")}</div>
           </div>
-          <div class="meta-tile">
-            <div class="meta-k"><span class="ms-icon" style="font-size:13px;">task_alt</span> Account Status</div>
-            <div class="meta-v" style="color:${isFallback ? "var(--warn)" : exists ? "var(--ok)" : "var(--danger)"};">${isFallback ? "Local Fallback" : exists ? "Active &amp; Verified" : "Inactive / Invalid"}</div>
-          </div>
-          ${
-            merchantAudit?.merchantId
-              ? `<div class="meta-tile">
-                  <div class="meta-k"><span class="ms-icon" style="font-size:13px;">storefront</span> Merchant ID</div>
-                  <div class="meta-v">${escapeHtml(merchantAudit.merchantId)}</div>
-                </div>`
-              : ""
-          }
-          ${
-            record.handle
-              ? `<div class="meta-tile">
-                  <div class="meta-k"><span class="ms-icon" style="font-size:13px;">alternate_email</span> UPI Handle</div>
-                  <div class="meta-v">${escapeHtml(record.handle)}</div>
-                </div>`
-              : ""
-          }
+          ${secondaryTilesHtml}
         </div>
 
         ${
@@ -5133,10 +5499,10 @@
       $("copy-upi-btn")?.addEventListener("click", async () => {
         haptic("tap");
         try {
-          await navigator.clipboard.writeText(record.upi_id);
+          await navigator.clipboard.writeText(enrichedRecord.upi_id);
           showToast("UPI ID copied");
         } catch {
-          showToast(record.upi_id);
+          showToast(enrichedRecord.upi_id);
         }
       });
 
@@ -5184,8 +5550,8 @@
             return;
           }
           const url = buildPayUrl({
-            upiId: record.upi_id,
-            name: record.account_name || record.qr_name || "",
+            upiId: enrichedRecord.upi_id,
+            name: enrichedRecord.account_name || enrichedRecord.qr_name || "",
             amount: amtVal,
             note: qrNoteClean, // Only passed if QR actually included a note (zero '+' symbols)
             app: appKey,
@@ -5214,10 +5580,11 @@
       const q = historySearchInput.value.trim().toLowerCase();
       const filtered = historyRecords.filter((item) => {
         if (!q) return true;
+        const upgraded = enhanceBankDetails(item.upi_id, item.bank_name, item.bank_logo, item.handle);
         return (
           (item.account_name || "").toLowerCase().includes(q) ||
           (item.upi_id || "").toLowerCase().includes(q) ||
-          (item.bank_name || "").toLowerCase().includes(q)
+          (upgraded.bank_name || "").toLowerCase().includes(q)
         );
       });
 
@@ -5236,11 +5603,12 @@
       }
 
       historyListEl.innerHTML = filtered
-        .map(
-          (item) => `
+        .map((item) => {
+          const upgraded = enhanceBankDetails(item.upi_id, item.bank_name, item.bank_logo, item.handle);
+          return `
           <div class="history-item">
             <div class="history-logo" data-open-upi="${escapeHtml(item.upi_id)}">
-              <img src="${escapeHtml(item.bank_logo || DEFAULT_BANK_SVG)}" alt="Bank" onerror="this.src='${DEFAULT_BANK_SVG}'" />
+              <img src="${escapeHtml(upgraded.bank_logo || DEFAULT_BANK_SVG)}" alt="Bank" onerror="this.src='${DEFAULT_BANK_SVG}'" />
             </div>
             <div class="history-main" data-open-upi="${escapeHtml(item.upi_id)}">
               <div class="history-name">
@@ -5249,7 +5617,7 @@
               </div>
               <div class="history-upi">${escapeHtml(item.upi_id)}</div>
               <div class="history-sub">
-                <span>${escapeHtml(item.bank_name || "UPI Bank")}</span>
+                <span>${escapeHtml(upgraded.bank_name || "UPI Bank")}</span>
                 <span>•</span>
                 <span>${escapeHtml(formatRelativeTime(item.lastVerifiedAt || item.verified_at))}</span>
               </div>
@@ -5257,8 +5625,8 @@
             <button class="delete-icon-btn" data-delete-upi="${escapeHtml(item.upi_id)}" data-delete-name="${escapeHtml(item.account_name || "")}" aria-label="Delete">
               <span class="ms-icon">delete</span>
             </button>
-          </div>`
-        )
+          </div>`;
+        })
         .join("");
 
       historyListEl.querySelectorAll("[data-open-upi]").forEach((el) => {
