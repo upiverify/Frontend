@@ -1,0 +1,47 @@
+{
+  "id": "./",
+  "name": "UPI Verify",
+  "short_name": "UPI Verify",
+  "description": "Verify Indian UPI QR codes, official bank account names, and Gemini AI risk summaries before you pay.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F6F8FB",
+  "theme_color": "#F6F8FB",
+  "categories": ["finance", "utilities", "productivity"],
+  "icons": [
+    {
+      "src": "images/icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "images/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "images/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Verify QR / UPI",
+      "short_name": "Verify",
+      "url": "./#home",
+      "icons": [{ "src": "images/icon.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Verified History",
+      "short_name": "History",
+      "url": "./#history",
+      "icons": [{ "src": "images/icon.png", "sizes": "192x192" }]
+    }
+  ]
+}
