@@ -1,0 +1,24 @@
+{
+  "appName": "UPI Verify",
+  "tagline": "AI Payment Shield",
+  "version": "2.0",
+  "infoTitle": "About UPI Verify",
+  "infoSubtitle": "Instant Bank & Merchant QR Verification",
+  "note": "Always confirm the verified bank holder name before completing any UPI transfer.",
+  "sections": [
+    {
+      "heading": "What This App Checks",
+      "bullets": [
+        "Verifies the official bank-registered holder name and active status of any UPI ID.",
+        "Audits merchant category codes (MCC), merchant IDs, and QR digital signatures when present.",
+        "Cross-checks QR payee labels against bank records to detect tampered QRs.",
+        "Launches Google Pay, PhonePe, or Paytm directly with clean pre-filled payment parameters."
+      ]
+    },
+    {
+      "heading": "Privacy & Offline Resilience",
+      "text": "QR images are decoded locally inside your browser and are never uploaded to external servers. If the live banking server is temporarily busy, local bank detection and cached history keep checkout working smoothly."
+    }
+  ],
+  "footer": "Built for safer Indian UPI payments"
+}
