@@ -1,0 +1,3004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" id="theme-color-meta" content="#F6F8FB" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>UPI Verify</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="images/icon.png" />
+  <link rel="apple-touch-icon" href="images/icon.png" />
+
+  <!-- Instant Zero-Flash Theme & Status Bar Sync -->
+  <script>
+    (function () {
+      const saved = localStorage.getItem("uv_theme") || "auto";
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const resolved = saved === "auto" ? (prefersDark ? "dark" : "light") : saved;
+      document.documentElement.setAttribute("data-theme", resolved);
+      const color = resolved === "dark" ? "#13161C" : "#F6F8FB";
+      const meta = document.getElementById("theme-color-meta");
+      if (meta) meta.setAttribute("content", color);
+    })();
+  </script>
+
+  <!-- Firebase Project Config (Your local config.js) -->
+  <script src="config.js"></script>
+
+  <!-- Local QR Decoding Libraries (Zero image uploads to server) -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-soft: #EEF2F7;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --text-muted: #64748B;
+      --accent: #2563EB;
+      --accent-hover: #1D4ED8;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --ok: #059669;
+      --ok-soft: rgba(5, 150, 105, 0.12);
+      --warn: #D97706;
+      --warn-soft: rgba(217, 119, 6, 0.13);
+      --danger: #DC2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --skeleton-base: #E6ECF4;
+      --skeleton-shine: #F4F7FB;
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.07);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --nav-height: 70px;
+      --sidebar-width: 268px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #13161C;
+      --surface: #1B1F28;
+      --surface-soft: #232834;
+      --border: #2A303D;
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --accent: #3B82F6;
+      --accent-hover: #2563EB;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --ok: #34D399;
+      --ok-soft: rgba(52, 211, 153, 0.14);
+      --warn: #FBBF24;
+      --warn-soft: rgba(251, 191, 36, 0.14);
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --skeleton-base: #232834;
+      --skeleton-shine: #2E3545;
+      --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      user-select: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ================= FULLSCREEN BOOT & AUTH SCREENS ================= */
+    .fullscreen-view {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(24px + var(--safe-top)) 20px calc(24px + var(--safe-bottom));
+      overflow-y: auto;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 34px 26px;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+
+    .brand-icon-lg {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: var(--accent-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .brand-icon-lg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .auth-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      margin-bottom: 8px;
+    }
+
+    .auth-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 26px;
+    }
+
+    .google-btn {
+      width: 100%;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .google-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .google-btn:active {
+      transform: scale(0.985);
+    }
+
+    .auth-features {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .auth-feat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .setup-avatar-wrap {
+      width: 94px;
+      height: 94px;
+      border-radius: 50%;
+      margin: 0 auto 18px;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--accent), var(--ok));
+      box-shadow: var(--shadow-sm);
+    }
+
+    .setup-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--surface-soft);
+      border: 3px solid var(--surface);
+      display: block;
+    }
+
+    .field-group {
+      text-align: left;
+      margin-bottom: 18px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+      letter-spacing: 0.2px;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 48px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: 0 15px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .text-input[readonly] {
+      opacity: 0.68;
+      cursor: not-allowed;
+    }
+
+    .primary-btn {
+      width: 100%;
+      height: 50px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.18s ease, transform 0.12s ease, opacity 0.18s ease;
+    }
+
+    .primary-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.985);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .secondary-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .danger-btn {
+      width: 100%;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* ================= APP SHELL (MOBILE + DESKTOP) ================= */
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      background: var(--bg);
+    }
+
+    /* Desktop Left Sidebar */
+    .desktop-sidebar {
+      display: none;
+    }
+
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--bg);
+    }
+
+    /* Seamless Mobile Header (Exact same color as status bar & body) */
+    .mobile-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      padding: calc(12px + var(--safe-top)) 18px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo-sm {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .brand-logo-sm img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .avatar-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      padding: 2px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .avatar-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .avatar-btn:active {
+      transform: scale(0.94);
+    }
+
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .content-scroll {
+      flex: 1;
+      padding: 6px 16px calc(var(--nav-height) + var(--safe-bottom) + 22px);
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .view-section {
+      animation: fadeUp 0.22s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= VERIFY HOME & ANIMATED QR ================= */
+    .verify-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-scanner-card {
+      text-align: center;
+      padding: 26px 20px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-scanner-card.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Animated QR Scanner Graphic */
+    .qr-anim-stage {
+      width: 158px;
+      height: 158px;
+      margin: 4px auto 18px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      border-radius: 22px;
+      border: 1px solid var(--border);
+    }
+
+    .qr-corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: var(--accent);
+      border-style: solid;
+      border-width: 0;
+    }
+    .qr-corner.tl { top: 10px; left: 10px; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 8px; }
+    .qr-corner.tr { top: 10px; right: 10px; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 8px; }
+    .qr-corner.bl { bottom: 10px; left: 10px; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 8px; }
+    .qr-corner.br { bottom: 10px; right: 10px; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 8px; }
+
+    .qr-laser {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      height: 2.5px;
+      border-radius: 4px;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent), 0 0 22px var(--accent);
+      animation: scanSweep 2.4s ease-in-out infinite;
+    }
+
+    @keyframes scanSweep {
+      0%, 100% { top: 20px; opacity: 0.45; }
+      50% { top: calc(100% - 22px); opacity: 1; }
+    }
+
+    .qr-svg-pattern {
+      width: 84px;
+      height: 84px;
+      color: var(--text);
+      opacity: 0.78;
+    }
+
+    .hero-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.35px;
+      margin-bottom: 6px;
+    }
+
+    .hero-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      max-width: 340px;
+      margin: 0 auto 20px;
+    }
+
+    .quick-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .pill-btn {
+      height: 44px;
+      border-radius: 13px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Manual UPI Drawer */
+    .manual-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+
+    .manual-box .text-input {
+      height: 44px;
+      font-size: 14px;
+    }
+
+    .manual-go-btn {
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 13px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Capabilities Grid */
+    .capabilities-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .cap-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .cap-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .cap-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .cap-icon.ok { background: var(--ok-soft); color: var(--ok); }
+    .cap-icon.warn { background: var(--warn-soft); color: var(--warn); }
+
+    .cap-head {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .cap-body {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* ================= LIVE STATUS + SKELETON LOADER ================= */
+    .status-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      margin-bottom: 16px;
+    }
+
+    .pulse-ring {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2.5px solid var(--accent);
+      border-top-color: transparent;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .status-text-main {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .status-text-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .skel {
+      background: linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-shine) 50%, var(--skeleton-base) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+      border-radius: 10px;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .skel-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .skel-circle { width: 52px; height: 52px; border-radius: 16px; flex-shrink: 0; }
+    .skel-lines { flex: 1; display: grid; gap: 8px; }
+    .skel-h1 { height: 18px; width: 68%; }
+    .skel-h2 { height: 13px; width: 46%; }
+    .skel-ai-box { height: 74px; width: 100%; border-radius: 14px; margin-bottom: 16px; }
+    .skel-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .skel-meta { height: 56px; border-radius: 13px; }
+    .skel-btn { height: 50px; width: 100%; border-radius: 14px; }
+
+    /* ================= VERIFIED RESULT CARD ================= */
+    .result-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+
+    .risk-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .risk-badge.low { background: var(--ok-soft); color: var(--ok); }
+    .risk-badge.medium { background: var(--warn-soft); color: var(--warn); }
+    .risk-badge.high { background: var(--danger-soft); color: var(--danger); }
+
+    .cache-chip {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .payee-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .bank-logo-box {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      padding: 7px;
+    }
+
+    .bank-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .payee-name {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .payee-upi-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .payee-upi {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      word-break: break-all;
+    }
+
+    .copy-mini-btn {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 7px;
+    }
+
+    .ai-insight-box {
+      padding: 14px 15px;
+      border-radius: 15px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .ai-insight-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .ai-insight-text {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .alert-box {
+      padding: 13px 14px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      line-height: 1.48;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .alert-box.warn {
+      background: var(--warn-soft);
+      border: 1px solid rgba(217, 119, 6, 0.3);
+      color: var(--text);
+    }
+
+    .alert-box.danger {
+      background: var(--danger-soft);
+      border: 1px solid rgba(220, 38, 38, 0.32);
+      color: var(--text);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .meta-tile {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 12px;
+    }
+
+    .meta-k {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .meta-v {
+      font-size: 13px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    /* ================= PAY SECTION ================= */
+    .pay-panel {
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .amount-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .qr-prefill-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ok);
+      background: var(--ok-soft);
+      padding: 3px 8px;
+      border-radius: 7px;
+    }
+
+    .amount-input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 15px;
+      padding: 0 15px;
+      height: 54px;
+      margin-bottom: 10px;
+      transition: border-color 0.18s ease;
+    }
+
+    .amount-input-wrap:focus-within {
+      border-color: var(--accent);
+    }
+
+    .rupee-symbol {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-right: 8px;
+    }
+
+    .amount-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .amt-chip {
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .amt-chip:active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .gpay-btn {
+      width: 100%;
+      height: 52px;
+      border-radius: 15px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
+      transition: transform 0.12s ease, background 0.18s ease;
+    }
+
+    .gpay-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .gpay-btn:active {
+      transform: scale(0.985);
+    }
+
+    .pay-secondary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      gap: 10px;
+    }
+
+    .link-btn {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 6px 4px;
+    }
+
+    .link-btn:hover {
+      color: var(--accent);
+    }
+
+    /* ================= HISTORY SCREEN ================= */
+    .search-bar-wrap {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 46px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 0 14px 0 42px;
+      font-size: 14.5px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .history-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .count-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .history-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: border-color 0.16s ease, transform 0.12s ease;
+    }
+
+    .history-item:hover {
+      border-color: var(--accent);
+    }
+
+    .history-main {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .history-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .history-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .history-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-upi {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .history-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .delete-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .delete-icon-btn:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 46px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      color: var(--text);
+      font-size: 16px;
+      margin: 12px 0 6px;
+    }
+
+    .empty-state p {
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* ================= EDIT PROFILE SCREEN ================= */
+    .profile-back-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .icon-circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .theme-seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--bg);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .theme-opt {
+      height: 38px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .theme-opt.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ================= MOBILE BOTTOM NAVIGATION ================= */
+    .mobile-bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 8px 18px calc(8px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .nav-tab {
+      height: 50px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .nav-tab.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* ================= MODALS (BACK-BUTTON SUPPORTED) ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(8, 11, 16, 0.62);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px 16px calc(16px + var(--safe-bottom));
+      animation: fadeIn 0.18s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+      animation: sheetUp 0.2s ease;
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(18px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .modal-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .camera-viewport {
+      width: 100%;
+      min-height: 260px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #000;
+      margin-bottom: 14px;
+    }
+
+    /* ================= TOAST ================= */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-height) + var(--safe-bottom) + 16px);
+      transform: translateX(-50%) translateY(16px);
+      z-index: 90;
+      background: var(--text);
+      color: var(--bg);
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ================= DESKTOP SIDE-PANEL WORKSPACE (>= 860px) ================= */
+    @media (min-width: 860px) {
+      .mobile-header,
+      .mobile-bottom-nav {
+        display: none;
+      }
+
+      .desktop-sidebar {
+        display: flex;
+        flex-direction: column;
+        width: var(--sidebar-width);
+        height: 100vh;
+        position: sticky;
+        top: 0;
+        background: var(--surface);
+        border-right: 1px solid var(--border);
+        padding: 24px 16px;
+        flex-shrink: 0;
+      }
+
+      .sidebar-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 4px 10px 22px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 18px;
+      }
+
+      .sidebar-nav {
+        display: grid;
+        gap: 6px;
+        flex: 1;
+        align-content: start;
+      }
+
+      .side-nav-btn {
+        width: 100%;
+        height: 46px;
+        border-radius: 13px;
+        padding: 0 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-muted);
+        transition: background 0.16s ease, color 0.16s ease;
+      }
+
+      .side-nav-btn:hover {
+        background: var(--surface-soft);
+        color: var(--text);
+      }
+
+      .side-nav-btn.active {
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 700;
+      }
+
+      .sidebar-profile-card {
+        padding: 12px;
+        border-radius: 15px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        cursor: pointer;
+        transition: border-color 0.16s ease;
+      }
+
+      .sidebar-profile-card:hover {
+        border-color: var(--accent);
+      }
+
+      .sidebar-user-meta {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .sidebar-user-name {
+        font-size: 13.5px;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .sidebar-user-email {
+        font-size: 11.5px;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .content-scroll {
+        max-width: 1140px;
+        padding: 32px 36px 40px;
+      }
+
+      .verify-grid {
+        grid-template-columns: 420px 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      .history-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .modal-backdrop {
+        align-items: center;
+      }
+
+      .toast {
+        bottom: 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hidden File Input & Decoder Host -->
+  <input type="file" id="qr-file-input" accept="image/*" class="hidden" />
+  <div id="hidden-file-scanner" class="hidden"></div>
+
+  <!-- ================= 1. BOOT LOADING SCREEN ================= -->
+  <div id="boot-screen" class="fullscreen-view">
+    <div class="brand-icon-lg">
+      <img src="images/icon.png" alt="UPI Verify" onerror="this.style.display='none';this.parentElement.innerHTML='🛡️';" />
+    </div>
+    <div style="font-size:18px;font-weight:800;margin-bottom:10px;">UPI Verify</div>
+    <div class="pulse-ring"></div>
+  </div>
+
+  <!-- ================= 2. GOOGLE LOGIN SCREEN ================= -->
+  <div id="login-screen" class="fullscreen-view hidden">
+    <div class="auth-card">
+      <div class="brand-icon-lg">
+        <img src="images/icon.png" alt="UPI Verify" onerror="this.style.display='none';this.parentElement.innerHTML='🛡️';" />
+      </div>
+      <h1 class="auth-title">UPI Verify</h1>
+      <p class="auth-sub">Scan any UPI QR code to verify the real bank holder name, detect tampered QRs, and pay safely.</p>
+
+      <button id="google-login-btn" class="google-btn">
+        <svg width="20" height="20" viewBox="0 0 48 48">
+          <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.6 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.2-4.1 5.6l6.2 5.2C41 35.5 44 30.2 44 24c0-1.3-.1-2.4-.4-3.5z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+
+      <div id="login-error" style="color:var(--danger);font-size:12.5px;margin-top:12px;" class="hidden"></div>
+
+      <div class="auth-features">
+        <div class="auth-feat-item">
+          <span style="font-size:16px;">🏦</span>
+          <span>Bank Verified</span>
+        </div>
+        <div class="auth-feat-item">
+          <span style="font-size:16px;">✨</span>
+          <span>Gemini AI</span>
+        </div>
+        <div class="auth-feat-item">
+          <span style="font-size:16px;">⚡</span>
+          <span>Direct GPay</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 3. NEW USER PROFILE SETUP SCREEN ================= -->
+  <div id="setup-screen" class="fullscreen-view hidden">
+    <div class="auth-card">
+      <div class="setup-avatar-wrap">
+        <img id="setup-avatar-img" class="setup-avatar" src="" alt="Profile" />
+      </div>
+      <h2 class="auth-title" style="font-size:21px;">Complete Your Profile</h2>
+      <p class="auth-sub" style="margin-bottom:20px;">Confirm how your name appears in UPI Verify.</p>
+
+      <div class="field-group">
+        <label class="field-label" for="setup-name-input">Full Name</label>
+        <input id="setup-name-input" type="text" class="text-input" placeholder="Enter your name" maxlength="60" />
+      </div>
+
+      <button id="setup-save-btn" class="primary-btn">Save &amp; Continue</button>
+    </div>
+  </div>
+
+  <!-- ================= 4. MAIN APPLICATION SHELL ================= -->
+  <div id="app-shell" class="app-shell hidden">
+
+    <!-- Desktop Sidebar -->
+    <aside class="desktop-sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo-sm">
+          <img src="images/icon.png" alt="UPI Verify" onerror="this.style.display='none';this.parentElement.innerHTML='🛡️';" />
+        </div>
+        <div>
+          <div class="brand-name">UPI Verify</div>
+          <div style="font-size:11px;color:var(--text-muted);">AI Payment Shield</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="side-nav-btn active" data-nav="home">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <path d="M14 14h3v3h-3zM20 14v3h-3M14 20h6"></path>
+          </svg>
+          <span>Verify QR / UPI</span>
+        </button>
+
+        <button class="side-nav-btn" data-nav="history">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15.5 14"></polyline>
+          </svg>
+          <span>History</span>
+        </button>
+
+        <button class="side-nav-btn" data-nav="profile">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 20c1.8-3.6 5-5 8-5s6.2 1.4 8 5"></path>
+          </svg>
+          <span>Profile &amp; Theme</span>
+        </button>
+      </nav>
+
+      <div id="sidebar-profile-trigger" class="sidebar-profile-card">
+        <div class="avatar-btn" style="pointer-events:none;">
+          <img id="sidebar-avatar-img" class="avatar-img" src="" alt="Avatar" />
+        </div>
+        <div class="sidebar-user-meta">
+          <div id="sidebar-user-name" class="sidebar-user-name">User</div>
+          <div id="sidebar-user-email" class="sidebar-user-email">Signed in</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-area">
+      <!-- Seamless Mobile Header -->
+      <header class="mobile-header">
+        <div class="brand-row">
+          <div class="brand-logo-sm">
+            <img src="images/icon.png" alt="UPI Verify" onerror="this.style.display='none';this.parentElement.innerHTML='🛡️';" />
+          </div>
+          <span class="brand-name">UPI Verify</span>
+        </div>
+
+        <button id="mobile-profile-btn" class="avatar-btn" aria-label="Edit Profile">
+          <img id="mobile-avatar-img" class="avatar-img" src="" alt="Profile" />
+        </button>
+      </header>
+
+      <!-- Scrollable View Area -->
+      <main class="content-scroll">
+
+        <!-- ===== VIEW A: HOME / VERIFY ===== -->
+        <section id="view-home" class="view-section">
+          <div class="verify-grid">
+
+            <!-- Left Column: QR Scanner / Uploader -->
+            <div style="display:grid;gap:16px;">
+              <div id="dropzone-card" class="card hero-scanner-card">
+                <div class="qr-anim-stage">
+                  <span class="qr-corner tl"></span>
+                  <span class="qr-corner tr"></span>
+                  <span class="qr-corner bl"></span>
+                  <span class="qr-corner br"></span>
+                  <span class="qr-laser"></span>
+                  <svg class="qr-svg-pattern" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="6" height="6" rx="1"></rect>
+                    <rect x="15" y="3" width="6" height="6" rx="1"></rect>
+                    <rect x="3" y="15" width="6" height="6" rx="1"></rect>
+                    <rect x="5" y="5" width="2" height="2" fill="currentColor"></rect>
+                    <rect x="17" y="5" width="2" height="2" fill="currentColor"></rect>
+                    <rect x="5" y="17" width="2" height="2" fill="currentColor"></rect>
+                    <path d="M15 15h2v2h-2zM19 15h2v2h-2zM15 19h2v2h-2zM19 19h2v2h-2zM11 3v4M11 11h2M11 15v6M3 11h4"></path>
+                  </svg>
+                </div>
+
+                <h2 class="hero-title">Verify Any UPI QR</h2>
+                <p class="hero-desc">Upload a QR screenshot or photo to verify the official bank name with Gemini AI before you pay.</p>
+
+                <button id="upload-qr-btn" class="primary-btn">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                  <span>Upload QR Image</span>
+                </button>
+
+                <div class="quick-actions-row">
+                  <button id="open-camera-btn" class="pill-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                      <circle cx="12" cy="13" r="4"></circle>
+                    </svg>
+                    <span>Live Camera</span>
+                  </button>
+                  <button id="toggle-manual-btn" class="pill-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 7V4h16v3"></path>
+                      <path d="M9 20h6"></path>
+                      <path d="M12 4v16"></path>
+                    </svg>
+                    <span>Manual UPI</span>
+                  </button>
+                </div>
+
+                <div id="manual-upi-drawer" class="manual-box hidden">
+                  <input id="manual-upi-input" type="text" class="text-input" placeholder="e.g. 9876543210@ybl" autocomplete="off" autocapitalize="off" spellcheck="false" />
+                  <button id="manual-verify-btn" class="manual-go-btn">Check</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column (or Below on Mobile): Idle Capabilities / Loading Skeleton / Result -->
+            <div>
+              <!-- Idle State: What You Can Do -->
+              <div id="panel-idle">
+                <div class="capabilities-title">What UPI Verify Checks</div>
+                <div class="cap-list">
+                  <div class="cap-item">
+                    <div class="cap-icon">
+                      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 21h18"></path>
+                        <path d="M5 21V7l7-4 7 4v14"></path>
+                        <path d="M9 21v-6h6v6"></path>
+                      </svg>
+                    </div>
+                    <div>
+                      <div class="cap-head">Official Bank Name &amp; Logo</div>
+                      <div class="cap-body">Confirms whether the UPI ID is active and fetches the real account holder name registered at the bank.</div>
+                    </div>
+                  </div>
+
+                  <div class="cap-item">
+                    <div class="cap-icon ok">
+                      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        <polyline points="9 12 11 14 15 10"></polyline>
+                      </svg>
+                    </div>
+                    <div>
+                      <div class="cap-head">Gemini AI Safety Summary</div>
+                      <div class="cap-body">Instant risk classification and plain-English verification summary powered by Gemini 3.5 Flash-Lite.</div>
+                    </div>
+                  </div>
+
+                  <div class="cap-item">
+                    <div class="cap-icon warn">
+                      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                      </svg>
+                    </div>
+                    <div>
+                      <div class="cap-head">Tampered QR &amp; High-Value Guard</div>
+                      <div class="cap-body">Cross-checks the QR payee name against bank records and pre-fills Google Pay securely with amount alerts.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Loading State: Live Status Text + Shimmer Skeleton -->
+              <div id="panel-loading" class="card hidden">
+                <div class="status-banner">
+                  <div class="pulse-ring"></div>
+                  <div>
+                    <div id="loading-step-title" class="status-text-main">Decoding QR image locally...</div>
+                    <div id="loading-step-sub" class="status-text-sub">Preparing UPI verification payload</div>
+                  </div>
+                </div>
+
+                <div class="skel-row">
+                  <div class="skel skel-circle"></div>
+                  <div class="skel-lines">
+                    <div class="skel skel-h1"></div>
+                    <div class="skel skel-h2"></div>
+                  </div>
+                </div>
+                <div class="skel skel-ai-box"></div>
+                <div class="skel-meta-grid">
+                  <div class="skel skel-meta"></div>
+                  <div class="skel skel-meta"></div>
+                </div>
+                <div class="skel skel-btn"></div>
+              </div>
+
+              <!-- Result State: Verified / Unverified / Failed -->
+              <div id="panel-result" class="card hidden"></div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ===== VIEW B: HISTORY ===== -->
+        <section id="view-history" class="view-section hidden">
+          <div class="history-header-row">
+            <h2 class="section-title">Verified History</h2>
+            <span id="history-count-pill" class="count-pill">0 saved</span>
+          </div>
+
+          <div class="search-bar-wrap">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="history-search-input" type="search" class="search-input" placeholder="Search by name, UPI ID, or bank..." />
+          </div>
+
+          <div id="history-list" class="history-list"></div>
+        </section>
+
+        <!-- ===== VIEW C: EDIT PROFILE ===== -->
+        <section id="view-profile" class="view-section hidden">
+          <div class="profile-back-row">
+            <button id="profile-back-btn" class="icon-circle-btn" aria-label="Back">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <h2 class="section-title">Profile &amp; Settings</h2>
+          </div>
+
+          <div class="card" style="max-width:520px;">
+            <div class="setup-avatar-wrap" style="margin-bottom:14px;">
+              <img id="edit-avatar-img" class="setup-avatar" src="" alt="Profile" />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="edit-name-input">Display Name</label>
+              <input id="edit-name-input" type="text" class="text-input" placeholder="Your name" maxlength="60" />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="edit-email-input">Google Account</label>
+              <input id="edit-email-input" type="email" class="text-input" readonly />
+            </div>
+
+            <button id="edit-save-btn" class="primary-btn" style="margin-bottom:22px;">Save Changes</button>
+
+            <div class="field-label">Appearance</div>
+            <div class="theme-seg">
+              <button class="theme-opt" data-theme-choice="auto">System</button>
+              <button class="theme-opt" data-theme-choice="light">Light</button>
+              <button class="theme-opt" data-theme-choice="dark">Dark</button>
+            </div>
+
+            <button id="install-pwa-btn" class="secondary-btn hidden" style="margin-bottom:10px;">
+              <span>Install UPI Verify App</span>
+            </button>
+
+            <button id="logout-btn" class="danger-btn">Sign Out</button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation (2 Primary Buttons: QR Verify & History) -->
+    <nav class="mobile-bottom-nav">
+      <button class="nav-tab active" data-nav="home">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+          <path d="M14 14h3v3h-3zM20 14v3h-3M14 20h6"></path>
+        </svg>
+        <span>QR Verify</span>
+      </button>
+
+      <button class="nav-tab" data-nav="history">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <polyline points="12 7 12 12 15.5 14"></polyline>
+        </svg>
+        <span>History</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ================= DELETE CONFIRMATION MODAL ================= -->
+  <div id="delete-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <h3 class="modal-title">Remove Saved UPI?</h3>
+      <p id="delete-modal-desc" class="modal-desc">This will remove the verified UPI record from your history.</p>
+      <div class="modal-actions">
+        <button id="delete-cancel-btn" class="secondary-btn">Cancel</button>
+        <button id="delete-confirm-btn" class="danger-btn" style="background:var(--danger);color:#fff;">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= LIVE CAMERA MODAL ================= -->
+  <div id="camera-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 class="modal-title" style="margin:0;">Scan UPI QR Code</h3>
+        <button id="camera-close-btn" class="icon-circle-btn" aria-label="Close Camera">✕</button>
+      </div>
+      <div id="camera-reader" class="camera-viewport"></div>
+      <p style="font-size:12.5px;color:var(--text-muted);text-align:center;">Point your camera at any Indian UPI QR code</p>
+    </div>
+  </div>
+
+  <!-- ================= FLOATING TOAST ================= -->
+  <div id="toast" class="toast"></div>
+
+  <!-- ================= APPLICATION MODULE ================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteField,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    // -------------------- CONFIG & CONSTANTS --------------------
+    const BACKEND_BASE = "https://upiverify.onrender.com";
+    const VERIFY_ENDPOINT = `${BACKEND_BASE}/api/verify-upi`;
+    const HIGH_VALUE_LIMIT = 2000;
+    const PROFILE_CACHE_KEY = "uv_profile_cache";
+    const THEME_KEY = "uv_theme";
+    const UPI_REGEX = /^[a-zA-Z0-9._-]{2,256}@[a-zA-Z0-9]{2,64}$/;
+
+    const DEFAULT_AVATAR =
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#2563EB"/><circle cx="40" cy="31" r="14" fill="#fff" opacity="0.9"/><path d="M16 70c4-15 15-21 24-21s20 6 24 21" fill="#fff" opacity="0.9"/></svg>`
+      );
+
+    const DEFAULT_BANK_SVG =
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="12" fill="#2563EB" fill-opacity="0.12"/><path d="M12 34h24M15 30V20M21 30V20M27 30V20M33 30V20M11 20l13-8 13 8H11z" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      );
+
+    // -------------------- SILENT RENDER WARM-UP + SERVICE WORKER --------------------
+    fetch(`${BACKEND_BASE}/ping`, { mode: "cors" }).catch(() => {});
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+
+    // -------------------- DOM REFERENCES --------------------
+    const $ = (id) => document.getElementById(id);
+    const bootScreen = $("boot-screen");
+    const loginScreen = $("login-screen");
+    const setupScreen = $("setup-screen");
+    const appShell = $("app-shell");
+
+    const viewHome = $("view-home");
+    const viewHistory = $("view-history");
+    const viewProfile = $("view-profile");
+
+    const panelIdle = $("panel-idle");
+    const panelLoading = $("panel-loading");
+    const panelResult = $("panel-result");
+    const loadingStepTitle = $("loading-step-title");
+    const loadingStepSub = $("loading-step-sub");
+
+    const qrFileInput = $("qr-file-input");
+    const dropzoneCard = $("dropzone-card");
+    const manualDrawer = $("manual-upi-drawer");
+    const manualInput = $("manual-upi-input");
+
+    const historyListEl = $("history-list");
+    const historyCountPill = $("history-count-pill");
+    const historySearchInput = $("history-search-input");
+
+    const deleteModal = $("delete-modal");
+    const deleteModalDesc = $("delete-modal-desc");
+    const cameraModal = $("camera-modal");
+    const toastEl = $("toast");
+
+    // -------------------- STATE --------------------
+    let currentUser = null;
+    let userDocRef = null;
+    let unsubUserDoc = null;
+    let userProfile = loadCachedProfile();
+    let historyRecords = [];
+    let currentView = "home";
+    let pendingDeleteUpi = null;
+    let activeCameraScanner = null;
+    let isVerifying = false;
+    let deferredInstallPrompt = null;
+    let toastTimer = null;
+
+    // Paint cached avatar in 0ms before Firebase finishes booting
+    applyProfileToUI(userProfile);
+
+    // -------------------- THEME MANAGER --------------------
+    function applyTheme(choice) {
+      localStorage.setItem(THEME_KEY, choice);
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const resolved = choice === "auto" ? (prefersDark ? "dark" : "light") : choice;
+      document.documentElement.setAttribute("data-theme", resolved);
+
+      const barColor = resolved === "dark" ? "#13161C" : "#F6F8FB";
+      const meta = $("theme-color-meta");
+      if (meta) meta.setAttribute("content", barColor);
+
+      document.querySelectorAll(".theme-opt").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.themeChoice === choice);
+      });
+    }
+
+    applyTheme(localStorage.getItem(THEME_KEY) || "auto");
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+      if ((localStorage.getItem(THEME_KEY) || "auto") === "auto") {
+        applyTheme("auto");
+      }
+    });
+
+    document.querySelectorAll(".theme-opt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyTheme(btn.dataset.themeChoice);
+        showToast(`Theme set to ${btn.textContent}`);
+      });
+    });
+
+    // -------------------- PWA INSTALL PROMPT --------------------
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      $("install-pwa-btn").classList.remove("hidden");
+    });
+
+    $("install-pwa-btn").addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === "accepted") {
+        $("install-pwa-btn").classList.add("hidden");
+        deferredInstallPrompt = null;
+      }
+    });
+
+    // -------------------- HELPERS --------------------
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function encodeKey(upiId) {
+      return upiId.toLowerCase().replace(/\./g, "__DOT__");
+    }
+
+    function loadCachedProfile() {
+      try {
+        const raw = localStorage.getItem(PROFILE_CACHE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return { displayName: "", email: "", photoURL: DEFAULT_AVATAR, photoDataUrl: "" };
+    }
+
+    function saveCachedProfile(profile) {
+      userProfile = { ...userProfile, ...profile };
+      try {
+        localStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(userProfile));
+      } catch {}
+      applyProfileToUI(userProfile);
+
+      // Cache avatar as base64 DataURL for true 0ms offline/instant rendering
+      if (profile.photoURL && profile.photoURL.startsWith("http") && profile.photoURL !== userProfile.cachedFromUrl) {
+        cacheAvatarAsDataUrl(profile.photoURL);
+      }
+    }
+
+    async function cacheAvatarAsDataUrl(url) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const blob = await res.blob();
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          if (typeof reader.result === "string" && reader.result.length < 180000) {
+            userProfile.photoDataUrl = reader.result;
+            userProfile.cachedFromUrl = url;
+            try {
+              localStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(userProfile));
+            } catch {}
+            applyProfileToUI(userProfile);
+          }
+        };
+        reader.readAsDataURL(blob);
+      } catch {}
+    }
+
+    function applyProfileToUI(profile) {
+      const src = profile.photoDataUrl || profile.photoURL || DEFAULT_AVATAR;
+      ["mobile-avatar-img", "sidebar-avatar-img", "setup-avatar-img", "edit-avatar-img"].forEach((id) => {
+        const img = $(id);
+        if (img) {
+          img.src = src;
+          img.onerror = () => { img.src = DEFAULT_AVATAR; };
+        }
+      });
+      if ($("sidebar-user-name")) $("sidebar-user-name").textContent = profile.displayName || "User";
+      if ($("sidebar-user-email")) $("sidebar-user-email").textContent = profile.email || "Signed in";
+    }
+
+    function formatRelativeTime(iso) {
+      if (!iso) return "";
+      const date = new Date(iso);
+      if (Number.isNaN(date.getTime())) return "";
+      return date.toLocaleDateString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    }
+
+    // -------------------- MOBILE BACK BUTTON & NAVIGATION --------------------
+    function setActiveView(view, push = true) {
+      currentView = view;
+      viewHome.classList.toggle("hidden", view !== "home");
+      viewHistory.classList.toggle("hidden", view !== "history");
+      viewProfile.classList.toggle("hidden", view !== "profile");
+
+      document.querySelectorAll("[data-nav]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.nav === view);
+      });
+
+      if (view === "profile") {
+        $("edit-name-input").value = userProfile.displayName || "";
+        $("edit-email-input").value = userProfile.email || "";
+      }
+
+      if (push && view !== "home") {
+        history.pushState({ view }, "", `#${view}`);
+      } else if (push && view === "home") {
+        history.replaceState({ view: "home" }, "", "#home");
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openDeleteModal(upiId, displayName) {
+      pendingDeleteUpi = upiId;
+      deleteModalDesc.textContent = `Remove ${displayName ? `${displayName} (${upiId})` : upiId} from your saved history?`;
+      deleteModal.classList.remove("hidden");
+      history.pushState({ modal: "delete", view: currentView }, "", "#confirm-delete");
+    }
+
+    function closeDeleteModal(fromPopState = false) {
+      if (deleteModal.classList.contains("hidden")) return;
+      deleteModal.classList.add("hidden");
+      pendingDeleteUpi = null;
+      if (!fromPopState && history.state?.modal === "delete") {
+        history.back();
+      }
+    }
+
+    async function openCameraModal() {
+      cameraModal.classList.remove("hidden");
+      history.pushState({ modal: "camera", view: currentView }, "", "#camera");
+
+      try {
+        activeCameraScanner = new Html5Qrcode("camera-reader");
+        await activeCameraScanner.start(
+          { facingMode: "environment" },
+          { fps: 12, qrbox: { width: 230, height: 230 } },
+          (decodedText) => {
+            closeCameraModal();
+            handleDecodedQrString(decodedText);
+          },
+          () => {}
+        );
+      } catch (err) {
+        closeCameraModal();
+        showToast("Camera permission denied or unavailable");
+      }
+    }
+
+    async function closeCameraModal(fromPopState = false) {
+      if (cameraModal.classList.contains("hidden")) return;
+      cameraModal.classList.add("hidden");
+      if (activeCameraScanner) {
+        try {
+          if (activeCameraScanner.isScanning) await activeCameraScanner.stop();
+          activeCameraScanner.clear();
+        } catch {}
+        activeCameraScanner = null;
+      }
+      if (!fromPopState && history.state?.modal === "camera") {
+        history.back();
+      }
+    }
+
+    window.addEventListener("popstate", (e) => {
+      if (!deleteModal.classList.contains("hidden")) {
+        closeDeleteModal(true);
+        return;
+      }
+      if (!cameraModal.classList.contains("hidden")) {
+        closeCameraModal(true);
+        return;
+      }
+      const targetView = e.state?.view || "home";
+      setActiveView(targetView, false);
+    });
+
+    // Nav Listeners
+    document.querySelectorAll("[data-nav]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.nav;
+        if (target !== currentView) setActiveView(target, true);
+      });
+    });
+
+    $("mobile-profile-btn").addEventListener("click", () => setActiveView("profile", true));
+    $("sidebar-profile-trigger").addEventListener("click", () => setActiveView("profile", true));
+    $("profile-back-btn").addEventListener("click", () => {
+      if (history.state?.view === "profile") history.back();
+      else setActiveView("home", false);
+    });
+
+    $("delete-cancel-btn").addEventListener("click", () => closeDeleteModal());
+    deleteModal.addEventListener("click", (e) => {
+      if (e.target === deleteModal) closeDeleteModal();
+    });
+
+    $("camera-close-btn").addEventListener("click", () => closeCameraModal());
+    cameraModal.addEventListener("click", (e) => {
+      if (e.target === cameraModal) closeCameraModal();
+    });
+
+    // -------------------- FIREBASE INITIALIZATION --------------------
+    const resolvedConfig =
+      typeof firebaseConfig !== "undefined"
+        ? firebaseConfig
+        : window.firebaseConfig || window.FIREBASE_CONFIG;
+
+    if (!resolvedConfig || !resolvedConfig.apiKey) {
+      bootScreen.innerHTML = `
+        <div class="auth-card">
+          <h2 class="auth-title" style="color:var(--danger);">config.js Missing</h2>
+          <p class="auth-sub" style="margin-bottom:0;">Add your Firebase Web SDK object as <code>const firebaseConfig = { ... };</code> inside <code>config.js</code>.</p>
+        </div>`;
+      throw new Error("firebaseConfig not found in config.js");
+    }
+
+    const fbApp = initializeApp(resolvedConfig);
+    const auth = getAuth(fbApp);
+    const db = getFirestore(fbApp);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: "select_account" });
+
+    // Catch mobile redirect sign-in if used
+    getRedirectResult(auth).catch(() => {});
+
+    // Google Login Button
+    $("google-login-btn").addEventListener("click", async () => {
+      const btn = $("google-login-btn");
+      const errBox = $("login-error");
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        if (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment") {
+          await signInWithRedirect(auth, googleProvider);
+        } else if (err.code !== "auth/popup-closed-by-user") {
+          errBox.textContent = err.message || "Google sign-in failed. Please try again.";
+          errBox.classList.remove("hidden");
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Auth State Listener + Single-Document Firestore onSnapshot (1 Read Total)
+    onAuthStateChanged(auth, async (user) => {
+      if (unsubUserDoc) {
+        unsubUserDoc();
+        unsubUserDoc = null;
+      }
+
+      if (!user) {
+        currentUser = null;
+        userDocRef = null;
+        historyRecords = [];
+        bootScreen.classList.add("hidden");
+        setupScreen.classList.add("hidden");
+        appShell.classList.add("hidden");
+        loginScreen.classList.remove("hidden");
+        return;
+      }
+
+      currentUser = user;
+      userDocRef = doc(db, "users", user.uid);
+
+      // Single listener handles Profile + Full Deduplicated History in 1 read
+      unsubUserDoc = onSnapshot(
+        userDocRef,
+        async (snap) => {
+          bootScreen.classList.add("hidden");
+          loginScreen.classList.add("hidden");
+
+          if (!snap.exists() || !snap.data()?.setupCompleted) {
+            const initialData = {
+              uid: user.uid,
+              email: user.email || "",
+              displayName: snap.data()?.displayName || user.displayName || "",
+              photoURL: snap.data()?.photoURL || user.photoURL || DEFAULT_AVATAR,
+              setupCompleted: false,
+              createdAt: snap.data()?.createdAt || new Date().toISOString(),
+              history: snap.data()?.history || {},
+            };
+
+            if (!snap.exists()) {
+              await setDoc(userDocRef, initialData, { merge: true }).catch(() => {});
+            }
+
+            saveCachedProfile(initialData);
+            $("setup-name-input").value = initialData.displayName;
+            appShell.classList.add("hidden");
+            setupScreen.classList.remove("hidden");
+            return;
+          }
+
+          const data = snap.data();
+          saveCachedProfile({
+            displayName: data.displayName || user.displayName || "User",
+            email: data.email || user.email || "",
+            photoURL: data.photoURL || user.photoURL || DEFAULT_AVATAR,
+          });
+
+          // Extract deduplicated history map from the same single document
+          const historyMap = data.history && typeof data.history === "object" ? data.history : {};
+          historyRecords = Object.values(historyMap)
+            .filter((item) => item && item.upi_id)
+            .sort((a, b) => new Date(b.lastVerifiedAt || b.verified_at || 0) - new Date(a.lastVerifiedAt || a.verified_at || 0));
+
+          renderHistoryList();
+
+          setupScreen.classList.add("hidden");
+          appShell.classList.remove("hidden");
+          if (!history.state) {
+            history.replaceState({ view: "home" }, "", "#home");
+          }
+        },
+        (err) => {
+          console.error("[Firestore] Snapshot error:", err);
+          bootScreen.classList.add("hidden");
+          showToast("Firestore sync error — check security rules");
+        }
+      );
+    });
+
+    // Save Initial Profile Setup
+    $("setup-save-btn").addEventListener("click", async () => {
+      const name = $("setup-name-input").value.trim();
+      if (!name) {
+        showToast("Please enter your name");
+        return;
+      }
+      const btn = $("setup-save-btn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      try {
+        const updated = {
+          displayName: name,
+          email: currentUser.email || "",
+          photoURL: currentUser.photoURL || DEFAULT_AVATAR,
+          setupCompleted: true,
+          updatedAt: new Date().toISOString(),
+        };
+        await setDoc(userDocRef, updated, { merge: true });
+        saveCachedProfile(updated);
+        showToast("Welcome to UPI Verify!");
+      } catch (err) {
+        showToast("Could not save profile");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save & Continue";
+      }
+    });
+
+    // Save Edited Profile
+    $("edit-save-btn").addEventListener("click", async () => {
+      const name = $("edit-name-input").value.trim();
+      if (!name) {
+        showToast("Name cannot be empty");
+        return;
+      }
+      const btn = $("edit-save-btn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      try {
+        await updateDoc(userDocRef, {
+          displayName: name,
+          updatedAt: new Date().toISOString(),
+        });
+        saveCachedProfile({ displayName: name });
+        showToast("Profile updated");
+      } catch (err) {
+        showToast("Failed to update profile");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Changes";
+      }
+    });
+
+    // Sign Out
+    $("logout-btn").addEventListener("click", async () => {
+      localStorage.removeItem(PROFILE_CACHE_KEY);
+      await signOut(auth);
+      showToast("Signed out");
+    });
+
+    // -------------------- QR IMAGE DECODING (MULTI-PASS LOCAL) --------------------
+    $("upload-qr-btn").addEventListener("click", () => {
+      qrFileInput.value = "";
+      qrFileInput.click();
+    });
+
+    qrFileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (file) processQrImageFile(file);
+    });
+
+    // Desktop Drag & Drop + Clipboard Paste
+    ["dragenter", "dragover"].forEach((ev) => {
+      dropzoneCard.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropzoneCard.classList.add("drag-over");
+      });
+    });
+
+    ["dragleave", "drop"].forEach((ev) => {
+      dropzoneCard.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropzoneCard.classList.remove("drag-over");
+      });
+    });
+
+    dropzoneCard.addEventListener("drop", (e) => {
+      const file = e.dataTransfer?.files?.[0];
+      if (file && file.type.startsWith("image/")) processQrImageFile(file);
+    });
+
+    window.addEventListener("paste", (e) => {
+      if (currentView !== "home" || appShell.classList.contains("hidden")) return;
+      const items = e.clipboardData?.items || [];
+      for (const item of items) {
+        if (item.type.startsWith("image/")) {
+          const file = item.getAsFile();
+          if (file) processQrImageFile(file);
+          break;
+        }
+      }
+    });
+
+    $("open-camera-btn").addEventListener("click", openCameraModal);
+
+    $("toggle-manual-btn").addEventListener("click", () => {
+      manualDrawer.classList.toggle("hidden");
+      if (!manualDrawer.classList.contains("hidden")) manualInput.focus();
+    });
+
+    function triggerManualVerify() {
+      const upi = manualInput.value.trim().toLowerCase();
+      if (!UPI_REGEX.test(upi)) {
+        showToast("Enter a valid UPI ID (e.g. name@oksbi)");
+        return;
+      }
+      verifyUpiFlow({ pa: upi, pn: "", am: "", tn: "", mc: "" });
+    }
+
+    $("manual-verify-btn").addEventListener("click", triggerManualVerify);
+    manualInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") triggerManualVerify();
+    });
+
+    function decodeWithJsQrCanvas(file) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const scales = [1400, 900, 600];
+          for (const maxDim of scales) {
+            const ratio = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const w = Math.max(1, Math.round(img.width * ratio));
+            const h = Math.max(1, Math.round(img.height * ratio));
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d", { willReadFrequently: true });
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const decoded = window.jsQR ? window.jsQR(imgData.data, w, h, { inversionAttempts: "attemptBoth" }) : null;
+            if (decoded && decoded.data) {
+              resolve(decoded.data);
+              return;
+            }
+          }
+          resolve(null);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve(null);
+        };
+        img.src = url;
+      });
+    }
+
+    async function processQrImageFile(file) {
+      if (isVerifying) return;
+      showLoadingState("Decoding QR image locally...", "Reading payment parameters inside your browser");
+
+      try {
+        let decodedText = await decodeWithJsQrCanvas(file);
+
+        if (!decodedText && window.Html5Qrcode) {
+          try {
+            const fileScanner = new Html5Qrcode("hidden-file-scanner");
+            decodedText = await fileScanner.scanFile(file, false);
+            fileScanner.clear();
+          } catch {}
+        }
+
+        if (!decodedText) {
+          showIdleState();
+          showToast("No readable QR code found in that image");
+          return;
+        }
+
+        handleDecodedQrString(decodedText);
+      } catch (err) {
+        showIdleState();
+        showToast("Could not decode QR image");
+      }
+    }
+
+    function parseUpiQrPayload(rawText) {
+      const text = String(rawText || "").trim();
+
+      if (text.toLowerCase().startsWith("upi://")) {
+        try {
+          const parsed = new URL(text);
+          const params = parsed.searchParams;
+          return {
+            pa: (params.get("pa") || "").trim().toLowerCase(),
+            pn: (params.get("pn") || "").trim(),
+            am: (params.get("am") || "").trim(),
+            tn: (params.get("tn") || "").trim(),
+            mc: (params.get("mc") || "").trim(),
+            raw: text,
+          };
+        } catch {}
+      }
+
+      // Fallback: extract pa= from malformed UPI string or raw UPI ID
+      const paMatch = text.match(/[?&]pa=([^&\s]+)/i);
+      if (paMatch) {
+        const pnMatch = text.match(/[?&]pn=([^&]+)/i);
+        const amMatch = text.match(/[?&]am=([^&]+)/i);
+        return {
+          pa: decodeURIComponent(paMatch[1]).trim().toLowerCase(),
+          pn: pnMatch ? decodeURIComponent(pnMatch[1]).trim() : "",
+          am: amMatch ? decodeURIComponent(amMatch[1]).trim() : "",
+          tn: "",
+          mc: "",
+          raw: text,
+        };
+      }
+
+      if (UPI_REGEX.test(text.toLowerCase())) {
+        return { pa: text.toLowerCase(), pn: "", am: "", tn: "", mc: "", raw: text };
+      }
+
+      return null;
+    }
+
+    function handleDecodedQrString(decodedText) {
+      const qrData = parseUpiQrPayload(decodedText);
+      if (!qrData || !UPI_REGEX.test(qrData.pa)) {
+        showIdleState();
+        showToast("This QR code is not a valid UPI payment QR");
+        return;
+      }
+      verifyUpiFlow(qrData);
+    }
+
+    // -------------------- BACKEND VERIFICATION PIPELINE --------------------
+    function showIdleState() {
+      panelLoading.classList.add("hidden");
+      panelResult.classList.add("hidden");
+      panelIdle.classList.remove("hidden");
+    }
+
+    function showLoadingState(title, sub) {
+      panelIdle.classList.add("hidden");
+      panelResult.classList.add("hidden");
+      panelLoading.classList.remove("hidden");
+      loadingStepTitle.textContent = title;
+      loadingStepSub.textContent = sub;
+    }
+
+    async function verifyUpiFlow(qrData) {
+      if (isVerifying) return;
+      isVerifying = true;
+
+      showLoadingState("Uploading UPI ID to backend...", `Checking ${qrData.pa}`);
+
+      const stepTimers = [
+        setTimeout(() => {
+          loadingStepTitle.textContent = "Backend verifying bank account...";
+          loadingStepSub.textContent = "Fetching official registered holder name";
+        }, 1200),
+        setTimeout(() => {
+          loadingStepTitle.textContent = "Generating Gemini AI summary...";
+          loadingStepSub.textContent = "Analyzing risk level and bank details";
+        }, 3200),
+        setTimeout(() => {
+          loadingStepTitle.textContent = "Waiting for server response...";
+          loadingStepSub.textContent = "Waking cloud engine or waiting on bank switch";
+        }, 6500),
+      ];
+
+      const clearTimers = () => stepTimers.forEach((t) => clearTimeout(t));
+
+      try {
+        const controller = new AbortController();
+        const abortTimer = setTimeout(() => controller.abort(), 55000);
+
+        const res = await fetch(VERIFY_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({ upi_id: qrData.pa }),
+        });
+        clearTimeout(abortTimer);
+        clearTimers();
+
+        const data = await res.json().catch(() => null);
+
+        if (!res.ok || !data || !data.success) {
+          renderErrorResult(qrData, data?.message || "response failed");
+          return;
+        }
+
+        const mergedRecord = {
+          ...data,
+          qr_name: qrData.pn || "",
+          qr_amount: qrData.am || "",
+          qr_note: qrData.tn || "",
+          qr_mc: qrData.mc || "",
+          lastVerifiedAt: new Date().toISOString(),
+        };
+
+        renderVerificationResult(mergedRecord);
+
+        // Save/deduplicate in single user document (1 write; overwrites same UPI key)
+        if (userDocRef && data.account_exists) {
+          await saveHistoryRecord(mergedRecord);
+        }
+      } catch (err) {
+        clearTimers();
+        renderErrorResult(qrData, err.name === "AbortError" ? "Server timed out" : "response failed");
+      } finally {
+        isVerifying = false;
+      }
+    }
+
+    async function saveHistoryRecord(record) {
+      try {
+        const safeKey = encodeKey(record.upi_id);
+        const compactEntry = {
+          upi_id: record.upi_id,
+          account_name: record.account_name || "",
+          account_exists: Boolean(record.account_exists),
+          bank_name: record.bank_name || "",
+          bank_logo: record.bank_logo || "",
+          handle: record.handle || "",
+          ai: record.ai || null,
+          qr_name: record.qr_name || "",
+          qr_amount: record.qr_amount || "",
+          qr_note: record.qr_note || "",
+          verified_at: record.verified_at || new Date().toISOString(),
+          lastVerifiedAt: new Date().toISOString(),
+        };
+
+        // Dot notation updates only this key inside `history` map (zero duplicates)
+        await updateDoc(userDocRef, {
+          [`history.${safeKey}`]: compactEntry,
+        });
+      } catch (err) {
+        console.warn("[History] Save failed:", err.message);
+      }
+    }
+
+    // -------------------- NAME MISMATCH CHECK (FRONTEND) --------------------
+    function evaluateNameMismatch(qrName, bankName) {
+      if (!qrName || !bankName) return null;
+      const clean = (s) => s.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+      const a = clean(qrName);
+      const b = clean(bankName);
+      if (!a || !b || a === b) return null;
+
+      const aCompact = a.replace(/\s+/g, "");
+      const bCompact = b.replace(/\s+/g, "");
+      if (aCompact === bCompact || aCompact.includes(bCompact) || bCompact.includes(aCompact)) {
+        return null;
+      }
+
+      const tokensA = a.split(" ").filter((t) => t.length > 1);
+      const tokensB = b.split(" ").filter((t) => t.length > 1);
+      const overlap = tokensA.filter((t) => tokensB.some((tb) => tb.includes(t) || t.includes(tb)));
+
+      if (overlap.length === 0) {
+        return {
+          level: "danger",
+          title: "QR Name Mismatch Detected",
+          desc: `QR code claims "${qrName}", but the bank account belongs to "${bankName}". Confirm with the recipient before paying.`,
+        };
+      }
+
+      return {
+        level: "warn",
+        title: "Slight Name Difference",
+        desc: `QR shows "${qrName}" while bank record shows "${bankName}".`,
+      };
+    }
+
+    // -------------------- RENDER RESULT & GOOGLE PAY LINK --------------------
+    function buildPayUrl({ upiId, name, amount, note, gpayDirect }) {
+      const params = new URLSearchParams();
+      params.set("pa", upiId);
+      if (name) params.set("pn", name);
+      if (amount && Number(amount) > 0) params.set("am", String(amount));
+      if (note) params.set("tn", note);
+      params.set("cu", "INR");
+
+      const query = params.toString();
+      const isAndroid = /Android/i.test(navigator.userAgent);
+
+      if (gpayDirect && isAndroid) {
+        return `intent://pay?${query}#Intent;scheme=upi;package=com.google.android.apps.nbu.paisa.user;end`;
+      }
+      return `upi://pay?${query}`;
+    }
+
+    function renderVerificationResult(record) {
+      panelIdle.classList.add("hidden");
+      panelLoading.classList.add("hidden");
+      panelResult.classList.remove("hidden");
+
+      const exists = Boolean(record.account_exists);
+      const ai = record.ai || {
+        badge: exists ? "Verified UPI" : "Unverified UPI",
+        risk_level: exists ? "low" : "high",
+        summary: exists
+          ? `Active UPI account registered under ${record.account_name || record.upi_id}.`
+          : "This UPI ID does not appear to be linked to an active account.",
+      };
+
+      const riskClass = ["low", "medium", "high"].includes(ai.risk_level) ? ai.risk_level : exists ? "low" : "high";
+      const mismatch = exists ? evaluateNameMismatch(record.qr_name, record.account_name) : null;
+      const prefillAmount = record.qr_amount && !Number.isNaN(Number(record.qr_amount)) ? record.qr_amount : "";
+
+      panelResult.innerHTML = `
+        <div class="result-top-bar">
+          <span class="risk-badge ${riskClass}">
+            <span>${riskClass === "low" ? "●" : riskClass === "medium" ? "▲" : "✕"}</span>
+            <span>${escapeHtml(ai.badge)}</span>
+          </span>
+          <span class="cache-chip">${record.cached ? "⚡ Instant Cache" : "● Live Bank Check"}</span>
+        </div>
+
+        <div class="payee-header">
+          <div class="bank-logo-box">
+            <img src="${escapeHtml(record.bank_logo || DEFAULT_BANK_SVG)}" alt="Bank" onerror="this.src='${DEFAULT_BANK_SVG}'" />
+          </div>
+          <div style="min-width:0;flex:1;">
+            <div class="payee-name">${escapeHtml(record.account_name || (exists ? "Verified Account" : "Account Not Found"))}</div>
+            <div class="payee-upi-row">
+              <span class="payee-upi">${escapeHtml(record.upi_id)}</span>
+              <button id="copy-upi-btn" class="copy-mini-btn">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ai-insight-box">
+          <div class="ai-insight-label">
+            <span>✨ Gemini AI Summary</span>
+          </div>
+          <div class="ai-insight-text">${escapeHtml(ai.summary)}</div>
+        </div>
+
+        ${
+          mismatch
+            ? `<div class="alert-box ${mismatch.level}">
+                <span style="font-size:17px;">${mismatch.level === "danger" ? "🚨" : "⚠️"}</span>
+                <div>
+                  <div style="font-weight:800;margin-bottom:2px;">${escapeHtml(mismatch.title)}</div>
+                  <div>${escapeHtml(mismatch.desc)}</div>
+                </div>
+              </div>`
+            : ""
+        }
+
+        ${
+          !exists
+            ? `<div class="alert-box danger">
+                <span style="font-size:17px;">⛔</span>
+                <div>
+                  <div style="font-weight:800;margin-bottom:2px;">Do Not Send Money</div>
+                  <div>This UPI ID could not be confirmed as an active bank account.</div>
+                </div>
+              </div>`
+            : ""
+        }
+
+        <div class="meta-grid">
+          <div class="meta-tile">
+            <div class="meta-k">Bank / PSP</div>
+            <div class="meta-v">${escapeHtml(record.bank_name || "UPI Bank")}</div>
+          </div>
+          <div class="meta-tile">
+            <div class="meta-k">Account Status</div>
+            <div class="meta-v" style="color:${exists ? "var(--ok)" : "var(--danger)"};">${exists ? "Active &amp; Verified" : "Inactive / Invalid"}</div>
+          </div>
+        </div>
+
+        ${
+          exists
+            ? `<div class="pay-panel">
+                <div class="amount-header">
+                  <label class="field-label" for="pay-amount-input" style="margin:0;">Amount to Pay</label>
+                  ${prefillAmount ? `<span class="qr-prefill-tag">Pre-filled from QR</span>` : ""}
+                </div>
+
+                <div class="amount-input-wrap">
+                  <span class="rupee-symbol">₹</span>
+                  <input id="pay-amount-input" type="number" inputmode="decimal" min="1" step="any" class="amount-input" placeholder="0" value="${escapeHtml(prefillAmount)}" />
+                </div>
+
+                <div class="chip-row">
+                  <button type="button" class="amt-chip" data-add-amt="100">+₹100</button>
+                  <button type="button" class="amt-chip" data-add-amt="500">+₹500</button>
+                  <button type="button" class="amt-chip" data-add-amt="1000">+₹1,000</button>
+                  <button type="button" class="amt-chip" data-add-amt="2000">+₹2,000</button>
+                </div>
+
+                <div id="high-value-alert" class="alert-box warn ${Number(prefillAmount) > HIGH_VALUE_LIMIT ? "" : "hidden"}">
+                  <span style="font-size:16px;">🛡️</span>
+                  <div>High-value transfer (&gt;₹2,000). Double-check that you intend to pay <strong>${escapeHtml(record.account_name || record.upi_id)}</strong>.</div>
+                </div>
+
+                <button id="pay-gpay-btn" class="gpay-btn">
+                  <span>Pay with Google Pay</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </button>
+
+                <div class="pay-secondary-row">
+                  <button id="pay-other-upi-btn" class="link-btn">Open in Other UPI App</button>
+                  <button id="scan-another-btn" class="link-btn" style="color:var(--accent);">Scan Another</button>
+                </div>
+              </div>`
+            : `<button id="scan-another-btn" class="secondary-btn">Scan Another QR</button>`
+        }
+      `;
+
+      // Wire dynamic buttons inside Result Card
+      $("copy-upi-btn")?.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(record.upi_id);
+          showToast("UPI ID copied");
+        } catch {
+          showToast(record.upi_id);
+        }
+      });
+
+      $("scan-another-btn")?.addEventListener("click", () => {
+        showIdleState();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      const amtInput = $("pay-amount-input");
+      const highValAlert = $("high-value-alert");
+
+      if (amtInput) {
+        const updateHighVal = () => {
+          const val = Number(amtInput.value || 0);
+          highValAlert?.classList.toggle("hidden", !(val > HIGH_VALUE_LIMIT));
+        };
+        amtInput.addEventListener("input", updateHighVal);
+
+        panelResult.querySelectorAll("[data-add-amt]").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            const current = Number(amtInput.value || 0);
+            amtInput.value = String(current + Number(chip.dataset.addAmt));
+            updateHighVal();
+          });
+        });
+
+        const launchPayment = (gpayDirect) => {
+          const amtVal = amtInput.value.trim();
+          const url = buildPayUrl({
+            upiId: record.upi_id,
+            name: record.account_name || record.qr_name || "",
+            amount: amtVal,
+            note: record.qr_note || "Verified via UPI Verify",
+            gpayDirect,
+          });
+          window.location.href = url;
+        };
+
+        $("pay-gpay-btn")?.addEventListener("click", () => launchPayment(true));
+        $("pay-other-upi-btn")?.addEventListener("click", () => launchPayment(false));
+      }
+    }
+
+    function renderErrorResult(qrData, message) {
+      panelIdle.classList.add("hidden");
+      panelLoading.classList.add("hidden");
+      panelResult.classList.remove("hidden");
+
+      panelResult.innerHTML = `
+        <div class="alert-box warn" style="margin-bottom:16px;">
+          <span style="font-size:18px;">⚠️</span>
+          <div>
+            <div style="font-weight:800;margin-bottom:3px;">Verification Unavailable</div>
+            <div>Backend returned <strong>${escapeHtml(message)}</strong> for <code>${escapeHtml(qrData.pa)}</code>. This does not mean the UPI ID is fake — please retry in a moment.</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button id="retry-verify-btn" class="primary-btn">Retry Check</button>
+          <button id="cancel-verify-btn" class="secondary-btn">Reset</button>
+        </div>
+      `;
+
+      $("retry-verify-btn").addEventListener("click", () => verifyUpiFlow(qrData));
+      $("cancel-verify-btn").addEventListener("click", showIdleState);
+    }
+
+    // -------------------- HISTORY RENDERING & DELETE --------------------
+    function renderHistoryList() {
+      const q = historySearchInput.value.trim().toLowerCase();
+      const filtered = historyRecords.filter((item) => {
+        if (!q) return true;
+        return (
+          (item.account_name || "").toLowerCase().includes(q) ||
+          (item.upi_id || "").toLowerCase().includes(q) ||
+          (item.bank_name || "").toLowerCase().includes(q)
+        );
+      });
+
+      historyCountPill.textContent = `${historyRecords.length} saved`;
+
+      if (!filtered.length) {
+        historyListEl.innerHTML = `
+          <div class="empty-state" style="grid-column:1 / -1;">
+            <div style="font-size:28px;">${q ? "🔍" : "🧾"}</div>
+            <h3>${q ? "No matching records" : "No verified UPIs yet"}</h3>
+            <p>${q ? "Try searching another name, handle, or bank." : "Every verified QR code you scan will appear here automatically without duplicates."}</p>
+          </div>`;
+        return;
+      }
+
+      historyListEl.innerHTML = filtered
+        .map(
+          (item) => `
+          <div class="history-item">
+            <div class="history-logo" data-open-upi="${escapeHtml(item.upi_id)}">
+              <img src="${escapeHtml(item.bank_logo || DEFAULT_BANK_SVG)}" alt="Bank" onerror="this.src='${DEFAULT_BANK_SVG}'" />
+            </div>
+            <div class="history-main" data-open-upi="${escapeHtml(item.upi_id)}">
+              <div class="history-name">${escapeHtml(item.account_name || "Verified Account")}</div>
+              <div class="history-upi">${escapeHtml(item.upi_id)}</div>
+              <div class="history-sub">
+                <span>${escapeHtml(item.bank_name || "UPI Bank")}</span>
+                <span>•</span>
+                <span>${escapeHtml(formatRelativeTime(item.lastVerifiedAt || item.verified_at))}</span>
+              </div>
+            </div>
+            <button class="delete-icon-btn" data-delete-upi="${escapeHtml(item.upi_id)}" data-delete-name="${escapeHtml(item.account_name || "")}" aria-label="Delete">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6M14 11v6"></path>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+              </svg>
+            </button>
+          </div>`
+        )
+        .join("");
+
+      historyListEl.querySelectorAll("[data-open-upi]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const found = historyRecords.find((r) => r.upi_id === el.dataset.openUpi);
+          if (!found) return;
+          setActiveView("home", false);
+          renderVerificationResult({ ...found, cached: true });
+        });
+      });
+
+      historyListEl.querySelectorAll("[data-delete-upi]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openDeleteModal(btn.dataset.deleteUpi, btn.dataset.deleteName);
+        });
+      });
+    }
+
+    historySearchInput.addEventListener("input", renderHistoryList);
+
+    $("delete-confirm-btn").addEventListener("click", async () => {
+      if (!pendingDeleteUpi || !userDocRef) return;
+      const targetUpi = pendingDeleteUpi;
+      const btn = $("delete-confirm-btn");
+      btn.disabled = true;
+      btn.textContent = "Deleting...";
+
+      try {
+        await updateDoc(userDocRef, {
+          [`history.${encodeKey(targetUpi)}`]: deleteField(),
+        });
+        closeDeleteModal();
+        showToast("Removed from history");
+      } catch (err) {
+        showToast("Failed to delete entry");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Delete";
+      }
+    });
+  </script>
+</body>
+</html>
