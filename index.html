@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -750,31 +749,36 @@
     .qr-anim-stage:not([data-hero-state="qr"]) .qr-corner.bl { transform: translate(-6px, 6px) scale(0.86); }
     .qr-anim-stage:not([data-hero-state="qr"]) .qr-corner.br { transform: translate(6px, 6px) scale(0.86); }
 
-    /* Crisp laser scanner beam — active ONLY during QR state and hidden on lock */
+    /* Crisp laser scanner beam — active ONLY during QR state and completely hidden otherwise */
     .qr-laser {
       position: absolute;
+      top: 20px;
       left: 24px;
       right: 24px;
       height: 18px;
       border-radius: 2px;
-      background: linear-gradient(180deg, rgba(37, 99, 235, 0) 0%, rgba(59, 130, 246, 0.20) 86%, rgba(59, 130, 246, 0.95) 100%);
+      background: linear-gradient(180deg, rgba(37, 99, 235, 0) 0%, rgba(59, 130, 246, 0.22) 86%, rgba(59, 130, 246, 0.95) 100%);
       border-bottom: 2px solid var(--accent);
       box-shadow: 0 3px 12px rgba(37, 99, 235, 0.45);
-      animation: scanSweep 2.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-      transition: opacity 0.16s ease;
+      opacity: 0;
+      visibility: hidden;
+      animation: none;
+      transform: translateY(0);
+      transition: opacity 0.16s ease, visibility 0.16s ease;
+      will-change: transform, opacity;
       z-index: 3;
       pointer-events: none;
     }
 
-    .qr-anim-stage:not([data-hero-state="qr"]) .qr-laser,
-    .qr-anim-stage.is-locking .qr-laser {
-      opacity: 0;
-      animation-play-state: paused;
+    .qr-anim-stage[data-hero-state="qr"]:not(.is-locking) .qr-laser {
+      opacity: 1;
+      visibility: visible;
+      animation: scanSweep 2.0s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
     }
 
     @keyframes scanSweep {
-      0%, 100% { top: 20px; opacity: 0.4; }
-      50% { top: 96px; opacity: 1; }
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(76px); }
     }
 
     .hero-morph-wrap {
@@ -2045,10 +2049,11 @@
     .gpay-amount-row {
       position: relative;
       display: inline-flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: center;
-      gap: 4px;
-      padding: 4px 10px 8px;
+      gap: 3px;
+      padding: 4px 14px 8px;
+      min-width: 84px;
       max-width: 100%;
     }
 
@@ -2109,15 +2114,15 @@
     }
 
     .gpay-input-sizer {
-      display: inline-grid;
+      position: relative;
+      display: inline-flex;
       align-items: center;
-      justify-items: center;
+      justify-content: center;
       max-width: calc(100% - 34px);
     }
 
     .gpay-amount-mirror,
     .gpay-amount-input {
-      grid-area: 1 / 1;
       font-size: 44px;
       font-weight: 800;
       line-height: 1.12;
@@ -2127,20 +2132,24 @@
     }
 
     .gpay-amount-mirror {
+      display: inline-block;
       visibility: hidden;
       white-space: pre;
       padding: 0 2px;
-      min-width: 1ch;
+      min-width: 0.65em;
       pointer-events: none;
     }
 
     .gpay-amount-input {
+      position: absolute;
+      inset: 0;
       width: 100%;
-      min-width: 1ch;
+      height: 100%;
+      min-width: 0;
       border: none;
       background: transparent;
       outline: none;
-      text-align: center;
+      text-align: left;
       color: var(--text);
       caret-color: var(--accent);
       padding: 0 2px;
@@ -5682,7 +5691,7 @@
                           <span class="gpay-rupee" aria-hidden="true">₹</span>
                           <span class="gpay-input-sizer">
                             <span id="pay-amount-mirror" class="gpay-amount-mirror" aria-hidden="true">0</span>
-                            <input id="pay-amount-input" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" class="gpay-amount-input" placeholder="0" value="" aria-label="Amount to Pay" />
+                            <input id="pay-amount-input" type="text" size="1" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" class="gpay-amount-input" placeholder="0" value="" aria-label="Amount to Pay" />
                           </span>
                         </div>
 
@@ -5835,6 +5844,29 @@
         amtStage?.addEventListener("click", (e) => {
           if (e.target.closest("button")) return;
           amtInput.focus();
+        });
+
+        amtInput.addEventListener("keydown", (e) => {
+          if (e.key === "Backspace" && amtInput.selectionStart === amtInput.selectionEnd) {
+            const pos = amtInput.selectionStart || 0;
+            if (pos > 1 && amtInput.value[pos - 1] === ",") {
+              e.preventDefault();
+              const nextRaw = amtInput.value.slice(0, pos - 2) + amtInput.value.slice(pos);
+              const nonCommaTarget = amtInput.value.slice(0, pos - 2).replace(/[^0-9.]/g, "").length;
+              const formatted = formatIndianAmountInput(nextRaw);
+              amtInput.value = formatted;
+              let newCaret = 0;
+              let seen = 0;
+              while (newCaret < formatted.length && seen < nonCommaTarget) {
+                if (/[0-9.]/.test(formatted[newCaret])) seen++;
+                newCaret++;
+              }
+              try {
+                amtInput.setSelectionRange(newCaret, newCaret);
+              } catch {}
+              syncGpayAmountUI();
+            }
+          }
         });
 
         amtInput.addEventListener("input", () => {
@@ -6018,4 +6050,3 @@
   </script>
 </body>
 </html>
-```
