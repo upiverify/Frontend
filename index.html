@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -126,7 +127,24 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    h1, h2, h3, .brand-name, .hero-title, .section-title, .payee-name, .locked-amount-val, .amount-input, .auth-title, .modal-title {
+    /* Hide scrollbars cleanly across all browsers while preserving smooth scrolling */
+    *, html, body, .fullscreen-view, .info-sheet-body, .modal-sheet {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    *::-webkit-scrollbar,
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar,
+    .fullscreen-view::-webkit-scrollbar,
+    .info-sheet-body::-webkit-scrollbar,
+    .modal-sheet::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    h1, h2, h3, .brand-name, .hero-title, .section-title, .payee-name, .locked-amount-val, .amount-input, .gpay-amount-input, .gpay-amount-mirror, .gpay-rupee, .auth-title, .modal-title {
       font-family: var(--font-display);
     }
 
@@ -646,7 +664,7 @@
       background: var(--accent-soft);
     }
 
-    /* 4-State Morphing Hero Stage with True Fintech Spring Physics */
+    /* 4-State Morphing Hero Stage with Clean Fintech Choreography */
     .qr-anim-stage {
       width: 164px;
       height: 164px;
@@ -656,104 +674,117 @@
       align-items: center;
       justify-content: center;
       background: var(--bg);
-      border-radius: 26px;
+      border-radius: 28px;
       border: 1px solid var(--border);
       overflow: hidden;
       --stage-color: #2563EB;
-      --stage-glow: rgba(37, 99, 235, 0.20);
+      --stage-glow: rgba(37, 99, 235, 0.18);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), var(--shadow-sm);
-      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
     }
 
     .qr-anim-stage[data-hero-state="qr"] {
       --stage-color: #2563EB;
-      --stage-glow: rgba(37, 99, 235, 0.22);
+      --stage-glow: rgba(37, 99, 235, 0.18);
     }
 
     .qr-anim-stage[data-hero-state="upi"] {
       --stage-color: #4F46E5;
-      --stage-glow: rgba(79, 70, 229, 0.24);
+      --stage-glow: rgba(79, 70, 229, 0.22);
     }
 
     .qr-anim-stage[data-hero-state="bank"] {
       --stage-color: #0284C7;
-      --stage-glow: rgba(2, 132, 199, 0.24);
+      --stage-glow: rgba(2, 132, 199, 0.22);
     }
 
     .qr-anim-stage[data-hero-state="verified"] {
       --stage-color: #059669;
-      --stage-glow: rgba(5, 150, 105, 0.26);
+      --stage-glow: rgba(5, 150, 105, 0.24);
       border-color: rgba(5, 150, 105, 0.34);
     }
 
     .hero-stage-glow {
       position: absolute;
-      inset: 12px;
+      inset: 14px;
       border-radius: 50%;
       background: radial-gradient(circle, var(--stage-glow) 0%, transparent 72%);
-      transition: background 0.4s ease, transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: background 0.45s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease;
       pointer-events: none;
     }
 
-    .qr-anim-stage.is-pinching .hero-stage-glow {
-      transform: scale(0.68);
+    .qr-anim-stage.is-locking .hero-stage-glow {
+      transform: scale(0.84);
     }
 
+    /* Scanner Viewfinder Brackets — visible ONLY during QR Scan state */
     .qr-corner {
       position: absolute;
-      width: 24px;
-      height: 24px;
-      border-color: var(--stage-color, var(--accent));
+      width: 22px;
+      height: 22px;
+      border-color: var(--accent);
       border-style: solid;
       border-width: 0;
-      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.35s ease;
+      opacity: 1;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
       z-index: 4;
+      pointer-events: none;
     }
-    .qr-corner.tl { top: 10px; left: 10px; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 9px; }
-    .qr-corner.tr { top: 10px; right: 10px; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 9px; }
-    .qr-corner.bl { bottom: 10px; left: 10px; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 9px; }
-    .qr-corner.br { bottom: 10px; right: 10px; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 9px; }
+    .qr-corner.tl { top: 14px; left: 18px; border-top-width: 2.8px; border-left-width: 2.8px; border-top-left-radius: 8px; }
+    .qr-corner.tr { top: 14px; right: 18px; border-top-width: 2.8px; border-right-width: 2.8px; border-top-right-radius: 8px; }
+    .qr-corner.bl { bottom: 42px; left: 18px; border-bottom-width: 2.8px; border-left-width: 2.8px; border-bottom-left-radius: 8px; }
+    .qr-corner.br { bottom: 42px; right: 18px; border-bottom-width: 2.8px; border-right-width: 2.8px; border-bottom-right-radius: 8px; }
 
-    /* Reactive bracket pinch during icon morph */
-    .qr-anim-stage.is-pinching .qr-corner.tl { transform: translate(5px, 5px); }
-    .qr-anim-stage.is-pinching .qr-corner.tr { transform: translate(-5px, 5px); }
-    .qr-anim-stage.is-pinching .qr-corner.bl { transform: translate(5px, -5px); }
-    .qr-anim-stage.is-pinching .qr-corner.br { transform: translate(-5px, -5px); }
+    /* Subtle autofocus lock right before QR completes */
+    .qr-anim-stage[data-hero-state="qr"].is-locking .qr-corner.tl { transform: translate(4px, 4px); }
+    .qr-anim-stage[data-hero-state="qr"].is-locking .qr-corner.tr { transform: translate(-4px, 4px); }
+    .qr-anim-stage[data-hero-state="qr"].is-locking .qr-corner.bl { transform: translate(4px, -4px); }
+    .qr-anim-stage[data-hero-state="qr"].is-locking .qr-corner.br { transform: translate(-4px, -4px); }
 
-    /* Gradient laser scanner beam — active ONLY during QR state */
+    /* Completely fade out scanner corners for UPI, Bank & Verified states */
+    .qr-anim-stage:not([data-hero-state="qr"]) .qr-corner {
+      opacity: 0;
+    }
+    .qr-anim-stage:not([data-hero-state="qr"]) .qr-corner.tl { transform: translate(-6px, -6px) scale(0.86); }
+    .qr-anim-stage:not([data-hero-state="qr"]) .qr-corner.tr { transform: translate(6px, -6px) scale(0.86); }
+    .qr-anim-stage:not([data-hero-state="qr"]) .qr-corner.bl { transform: translate(-6px, 6px) scale(0.86); }
+    .qr-anim-stage:not([data-hero-state="qr"]) .qr-corner.br { transform: translate(6px, 6px) scale(0.86); }
+
+    /* Crisp laser scanner beam — active ONLY during QR state and hidden on lock */
     .qr-laser {
       position: absolute;
-      left: 16px;
-      right: 16px;
-      height: 26px;
-      border-radius: 4px;
-      background: linear-gradient(180deg, rgba(37, 99, 235, 0) 0%, rgba(59, 130, 246, 0.28) 84%, #3B82F6 100%);
-      border-bottom: 2.5px solid var(--accent);
-      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.52);
-      animation: scanSweep 1.85s ease-in-out infinite;
-      transition: opacity 0.22s ease;
+      left: 24px;
+      right: 24px;
+      height: 18px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, rgba(37, 99, 235, 0) 0%, rgba(59, 130, 246, 0.20) 86%, rgba(59, 130, 246, 0.95) 100%);
+      border-bottom: 2px solid var(--accent);
+      box-shadow: 0 3px 12px rgba(37, 99, 235, 0.45);
+      animation: scanSweep 2.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+      transition: opacity 0.16s ease;
       z-index: 3;
       pointer-events: none;
     }
 
-    .qr-anim-stage:not([data-hero-state="qr"]) .qr-laser {
+    .qr-anim-stage:not([data-hero-state="qr"]) .qr-laser,
+    .qr-anim-stage.is-locking .qr-laser {
       opacity: 0;
       animation-play-state: paused;
     }
 
     @keyframes scanSweep {
-      0%, 100% { top: 12px; opacity: 0.45; }
-      50% { top: calc(100% - 62px); opacity: 1; }
+      0%, 100% { top: 20px; opacity: 0.4; }
+      50% { top: 96px; opacity: 1; }
     }
 
     .hero-morph-wrap {
       position: relative;
-      width: 96px;
-      height: 96px;
+      width: 100px;
+      height: 100px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-top: -16px;
+      margin-top: -22px;
       z-index: 2;
     }
 
@@ -764,44 +795,39 @@
       align-items: center;
       justify-content: center;
       opacity: 0;
-      transform: scale(0.38) rotate(-8deg);
-      filter: blur(4px);
+      transform: translateY(12px) scale(0.84);
       pointer-events: none;
-      will-change: transform, opacity, filter;
+      will-change: transform, opacity;
       transition:
-        transform 0.48s cubic-bezier(0.34, 1.56, 0.64, 1),
-        opacity 0.26s ease,
-        filter 0.26s ease;
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.28s ease;
     }
 
     .hero-morph-item.active {
       opacity: 1;
-      transform: scale(1) rotate(0deg);
-      filter: blur(0px);
+      transform: translateY(0) scale(1);
     }
 
     .hero-morph-item.exiting {
       opacity: 0;
-      transform: scale(0.42) rotate(8deg);
-      filter: blur(4px);
+      transform: translateY(-10px) scale(0.88);
       transition:
-        transform 0.2s cubic-bezier(0.55, 0.06, 0.68, 0.19),
-        opacity 0.17s ease,
-        filter 0.17s ease;
+        transform 0.2s cubic-bezier(0.4, 0, 1, 1),
+        opacity 0.18s ease;
     }
 
     .qr-svg-pattern {
-      width: 82px;
-      height: 82px;
+      width: 78px;
+      height: 78px;
       color: var(--text);
-      opacity: 0.88;
+      opacity: 0.9;
     }
 
-    /* Pop-up UPI Emblem with dual-chevron fintech accents */
+    /* Sleek Frameless UPI Emblem with subtle light sweep */
     .hero-upi-badge {
-      width: 92px;
-      height: 50px;
-      border-radius: 15px;
+      width: 88px;
+      height: 52px;
+      border-radius: 16px;
       background: linear-gradient(135deg, #312E81 0%, #4F46E5 55%, #2563EB 100%);
       color: #FFFFFF;
       display: flex;
@@ -810,54 +836,57 @@
       gap: 4px;
       font-family: var(--font-display);
       font-weight: 800;
-      font-size: 21px;
-      letter-spacing: 1px;
+      font-size: 20px;
+      letter-spacing: 0.8px;
       position: relative;
       overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 0 12px 26px rgba(79, 70, 229, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      box-shadow: 0 10px 24px rgba(79, 70, 229, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
 
     .hero-upi-badge::after {
       content: "";
       position: absolute;
       top: 0;
-      left: -60%;
-      width: 45%;
+      left: -65%;
+      width: 42%;
       height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
       transform: skewX(-22deg);
-      animation: upiGlint 1.8s ease-out infinite;
+      animation: upiGlint 1.7s ease-out infinite;
     }
 
     @keyframes upiGlint {
       0% { left: -65%; }
-      65%, 100% { left: 135%; }
+      70%, 100% { left: 135%; }
     }
 
     .hero-icon-orb {
-      width: 74px;
-      height: 74px;
-      border-radius: 23px;
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
       color: #FFFFFF;
       position: relative;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.24);
     }
 
     .hero-icon-orb.bank-orb {
-      background: linear-gradient(135deg, #0369A1 0%, #0284C7 50%, #2563EB 100%);
-      box-shadow: 0 12px 26px rgba(2, 132, 199, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      background: linear-gradient(135deg, #0369A1 0%, #0284C7 52%, #2563EB 100%);
+      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
 
+    /* True circular smooth progress orbit (zero square wobble) */
     .hero-bank-orbit {
       position: absolute;
       inset: -8px;
-      border-radius: 28px;
-      border: 2px dashed rgba(56, 189, 248, 0.55);
-      animation: bankOrbitSpin 6s linear infinite;
+      border-radius: 50%;
+      border: 2.5px solid rgba(56, 189, 248, 0.18);
+      border-top-color: #38BDF8;
+      border-right-color: rgba(56, 189, 248, 0.6);
+      animation: bankOrbitSpin 1.35s linear infinite;
       pointer-events: none;
     }
 
@@ -867,33 +896,33 @@
 
     .hero-icon-orb.verified-orb {
       background: linear-gradient(135deg, #059669 0%, #10B981 100%);
-      box-shadow: 0 12px 28px rgba(5, 150, 105, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      box-shadow: 0 12px 26px rgba(5, 150, 105, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
 
     .hero-icon-orb.verified-orb::before,
     .hero-icon-orb.verified-orb::after {
       content: "";
       position: absolute;
-      inset: -6px;
-      border-radius: 27px;
-      border: 2px solid rgba(16, 185, 129, 0.55);
-      animation: heroVerifyPulse 1.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px solid rgba(16, 185, 129, 0.52);
+      animation: heroVerifyPulse 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
       pointer-events: none;
     }
 
     .hero-icon-orb.verified-orb::after {
-      animation-delay: 0.75s;
+      animation-delay: 0.9s;
     }
 
     @keyframes heroVerifyPulse {
-      0% { transform: scale(0.92); opacity: 0.85; }
-      100% { transform: scale(1.28); opacity: 0; }
+      0% { transform: scale(0.95); opacity: 0.8; }
+      100% { transform: scale(1.34); opacity: 0; }
     }
 
     /* Animated SVG stroke-drawing checkmark on Verified state */
     .hero-check-svg {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
     }
 
     .hero-check-path {
@@ -909,7 +938,7 @@
 
     .hero-morph-item.active .hero-check-path {
       stroke-dashoffset: 0;
-      transition: stroke-dashoffset 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.14s;
+      transition: stroke-dashoffset 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
     }
 
     .hero-stage-footer {
@@ -1999,6 +2028,187 @@
       background: var(--accent-soft);
       border-color: var(--accent);
       transform: scale(0.95);
+    }
+
+    /* ================= GOOGLE PAY STYLE BORDERLESS AMOUNT ENTRY ================= */
+    .gpay-amount-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 8px 14px;
+      margin-bottom: 10px;
+      cursor: text;
+      user-select: none;
+    }
+
+    .gpay-amount-row {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 4px;
+      padding: 4px 10px 8px;
+      max-width: 100%;
+    }
+
+    .gpay-amount-row::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2.5px;
+      border-radius: 999px;
+      background: var(--accent);
+      transform: scaleX(0);
+      opacity: 0;
+      transform-origin: center;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, background-color 0.2s ease;
+    }
+
+    .gpay-amount-stage:focus-within .gpay-amount-row::after {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+
+    .gpay-amount-stage.is-over-limit .gpay-amount-row::after {
+      background: var(--danger);
+      transform: scaleX(1);
+      opacity: 1;
+    }
+
+    .gpay-amount-stage.shake-limit .gpay-amount-row {
+      animation: gpayAmtShake 0.32s ease;
+    }
+
+    @keyframes gpayAmtShake {
+      0%, 100% { transform: translateX(0); }
+      22% { transform: translateX(-6px); }
+      48% { transform: translateX(6px); }
+      74% { transform: translateX(-3px); }
+    }
+
+    .gpay-rupee {
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--text-muted);
+      transition: color 0.18s ease, font-size 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .gpay-amount-stage.has-value .gpay-rupee,
+    .gpay-amount-stage:focus-within .gpay-rupee {
+      color: var(--text);
+    }
+
+    .gpay-amount-stage.is-over-limit .gpay-rupee,
+    .gpay-amount-stage.is-over-limit .gpay-amount-input {
+      color: var(--danger);
+    }
+
+    .gpay-input-sizer {
+      display: inline-grid;
+      align-items: center;
+      justify-items: center;
+      max-width: calc(100% - 34px);
+    }
+
+    .gpay-amount-mirror,
+    .gpay-amount-input {
+      grid-area: 1 / 1;
+      font-size: 44px;
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -1.1px;
+      font-variant-numeric: tabular-nums;
+      transition: font-size 0.18s ease, color 0.18s ease;
+    }
+
+    .gpay-amount-mirror {
+      visibility: hidden;
+      white-space: pre;
+      padding: 0 2px;
+      min-width: 1ch;
+      pointer-events: none;
+    }
+
+    .gpay-amount-input {
+      width: 100%;
+      min-width: 1ch;
+      border: none;
+      background: transparent;
+      outline: none;
+      text-align: center;
+      color: var(--text);
+      caret-color: var(--accent);
+      padding: 0 2px;
+    }
+
+    .gpay-amount-input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.45;
+    }
+
+    /* Auto-scaling typography for larger Indian comma amounts */
+    .gpay-amount-stage.gpay-amt-md .gpay-rupee { font-size: 25px; }
+    .gpay-amount-stage.gpay-amt-md .gpay-amount-mirror,
+    .gpay-amount-stage.gpay-amt-md .gpay-amount-input { font-size: 37px; letter-spacing: -0.9px; }
+
+    .gpay-amount-stage.gpay-amt-sm .gpay-rupee { font-size: 22px; }
+    .gpay-amount-stage.gpay-amt-sm .gpay-amount-mirror,
+    .gpay-amount-stage.gpay-amt-sm .gpay-amount-input { font-size: 31px; letter-spacing: -0.7px; }
+
+    .gpay-amount-stage.gpay-amt-xs .gpay-rupee { font-size: 19px; }
+    .gpay-amount-stage.gpay-amt-xs .gpay-amount-mirror,
+    .gpay-amount-stage.gpay-amt-xs .gpay-amount-input { font-size: 26px; letter-spacing: -0.5px; }
+
+    .gpay-quick-pills {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .gpay-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .gpay-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .gpay-chip:active {
+      transform: scale(0.94);
+    }
+
+    .gpay-chip.clear-chip {
+      color: var(--text-muted);
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 9px;
+    }
+
+    .gpay-chip.clear-chip:hover {
+      color: var(--danger);
+      border-color: rgba(220, 38, 38, 0.35);
+      background: var(--danger-soft);
     }
 
     .checkout-apps-label {
@@ -3556,15 +3766,16 @@
     let pendingHistorySaves = [];
     let lastQrData = null;
 
-    // Hero 4-State Morphing State
+    // Hero 4-State Morphing State (Variable rhythmic pacing per stage)
     const HERO_STATES = [
-      { key: "qr", label: "Scan QR" },
-      { key: "upi", label: "UPI ID" },
-      { key: "bank", label: "Bank Check" },
-      { key: "verified", label: "Verified" },
+      { key: "qr", label: "Scan QR", duration: 2400 },
+      { key: "upi", label: "UPI ID", duration: 1700 },
+      { key: "bank", label: "Bank Check", duration: 1800 },
+      { key: "verified", label: "Verified", duration: 2650 },
     ];
     let heroIdx = 0;
     let heroTimer = null;
+    let heroTransitionTimer = null;
 
     // 20-Feature Carousel State
     let featureIdx = 0;
@@ -3671,42 +3882,61 @@
       } catch {}
     }
 
-    // -------------------- 4-STATE SPRING HERO ANIMATION --------------------
+    // -------------------- 4-STATE CLEAN FINTECH HERO ANIMATION --------------------
+    function scheduleNextHeroStep() {
+      if (heroTimer) clearTimeout(heroTimer);
+      const delay = HERO_STATES[heroIdx]?.duration || 2200;
+      heroTimer = setTimeout(advanceHeroMorph, delay);
+    }
+
     function advanceHeroMorph() {
-      if (document.hidden || currentView !== "home" || homeStage !== "idle") return;
       if (!heroAnimStage) return;
+
+      if (document.hidden || currentView !== "home" || homeStage !== "idle") {
+        scheduleNextHeroStep();
+        return;
+      }
 
       const items = heroAnimStage.querySelectorAll(".hero-morph-item");
       if (!items.length) return;
 
       const prevIdx = heroIdx;
       const nextIdx = (heroIdx + 1) % HERO_STATES.length;
-      heroIdx = nextIdx;
+      const leavingQr = HERO_STATES[prevIdx].key === "qr";
 
       const prevEl = items[prevIdx];
       const nextEl = items[nextIdx];
 
-      heroAnimStage.classList.add("is-pinching");
+      if (leavingQr) {
+        heroAnimStage.classList.add("is-locking");
+      }
+
       prevEl.classList.remove("active");
       prevEl.classList.add("exiting");
 
-      setTimeout(() => {
+      if (heroTransitionTimer) clearTimeout(heroTransitionTimer);
+      heroTransitionTimer = setTimeout(() => {
         prevEl.classList.remove("exiting");
+        heroIdx = nextIdx;
         heroAnimStage.setAttribute("data-hero-state", HERO_STATES[nextIdx].key);
+        heroAnimStage.classList.remove("is-locking");
+
         if (heroStageChip) heroStageChip.textContent = HERO_STATES[nextIdx].label;
         if (heroStageDots) {
           heroStageDots.querySelectorAll(".hero-dot").forEach((dot) => {
             dot.classList.toggle("active", Number(dot.dataset.dotIdx) === nextIdx);
           });
         }
+
         nextEl.classList.add("active");
-        heroAnimStage.classList.remove("is-pinching");
-      }, 190);
+        scheduleNextHeroStep();
+      }, leavingQr ? 210 : 185);
     }
 
     function initHeroMorphCycle() {
-      if (heroTimer) clearInterval(heroTimer);
-      heroTimer = setInterval(advanceHeroMorph, 2000);
+      if (heroTimer) clearTimeout(heroTimer);
+      if (heroTransitionTimer) clearTimeout(heroTransitionTimer);
+      scheduleNextHeroStep();
     }
 
     // -------------------- 20-FEATURE ANIMATED GRADIENT BANNER CAROUSEL --------------------
@@ -3967,6 +4197,44 @@
       const num = Number(val);
       if (Number.isNaN(num)) return String(val);
       return num.toLocaleString("en-IN", { minimumFractionDigits: num % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+    }
+
+    function formatIndianIntegerPart(digits) {
+      const clean = String(digits || "").replace(/\D/g, "");
+      if (!clean) return "";
+      if (clean.length <= 3) return clean;
+      const lastThree = clean.slice(-3);
+      const rest = clean.slice(0, -3);
+      return rest.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + "," + lastThree;
+    }
+
+    function formatIndianAmountInput(rawStr) {
+      const cleaned = String(rawStr || "").replace(/[^0-9.]/g, "");
+      if (!cleaned) return "";
+
+      const dotIdx = cleaned.indexOf(".");
+      const hasDot = dotIdx !== -1;
+      let intPart = hasDot ? cleaned.slice(0, dotIdx) : cleaned;
+      let decPart = hasDot ? cleaned.slice(dotIdx + 1).replace(/\./g, "").slice(0, 2) : "";
+
+      // Remove leading zeros while preserving "0" before decimal (e.g. 0.50)
+      intPart = intPart.replace(/^0+(?=\d)/, "");
+      if (!intPart && hasDot) intPart = "0";
+      intPart = intPart.slice(0, 7);
+
+      const formattedInt = formatIndianIntegerPart(intPart);
+      if (hasDot) {
+        return `${formattedInt || "0"}.${decPart}`;
+      }
+      return formattedInt;
+    }
+
+    function parseFormattedAmount(str) {
+      const stripped = String(str || "").replace(/,/g, "").trim();
+      if (!stripped || stripped === ".") return "";
+      const num = Number(stripped);
+      if (Number.isNaN(num) || num <= 0) return "";
+      return stripped.endsWith(".") ? stripped.slice(0, -1) : stripped;
     }
 
     function getPayeeNameSizeClass(name) {
@@ -5409,20 +5677,25 @@
                           <span>Fixed by QR</span>
                         </span>
                       </div>`
-                    : `<div class="amount-header">
-                        <label class="field-label" for="pay-amount-input" style="margin:0;">Amount to Pay</label>
-                      </div>
+                    : `<div id="gpay-amount-stage" class="gpay-amount-stage">
+                        <div class="gpay-amount-row">
+                          <span class="gpay-rupee" aria-hidden="true">₹</span>
+                          <span class="gpay-input-sizer">
+                            <span id="pay-amount-mirror" class="gpay-amount-mirror" aria-hidden="true">0</span>
+                            <input id="pay-amount-input" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" class="gpay-amount-input" placeholder="0" value="" aria-label="Amount to Pay" />
+                          </span>
+                        </div>
 
-                      <div class="amount-input-wrap">
-                        <span class="rupee-symbol">₹</span>
-                        <input id="pay-amount-input" type="number" inputmode="decimal" min="1" max="100000" step="any" class="amount-input" placeholder="0" value="" />
-                      </div>
-
-                      <div class="chip-row">
-                        <button type="button" class="amt-chip" data-add-amt="100">+₹100</button>
-                        <button type="button" class="amt-chip" data-add-amt="500">+₹500</button>
-                        <button type="button" class="amt-chip" data-add-amt="1000">+₹1,000</button>
-                        <button type="button" class="amt-chip" data-add-amt="2000">+₹2,000</button>
+                        <div class="gpay-quick-pills">
+                          <button type="button" class="gpay-chip" data-add-amt="100">+₹100</button>
+                          <button type="button" class="gpay-chip" data-add-amt="500">+₹500</button>
+                          <button type="button" class="gpay-chip" data-add-amt="1000">+₹1,000</button>
+                          <button type="button" class="gpay-chip" data-add-amt="2000">+₹2,000</button>
+                          <button id="pay-amount-clear-btn" type="button" class="gpay-chip clear-chip hidden" aria-label="Clear Amount">
+                            <span class="ms-icon" style="font-size:14px;">close</span>
+                            <span>Clear</span>
+                          </button>
+                        </div>
                       </div>`
                 }
 
@@ -5513,31 +5786,99 @@
       });
 
       const amtInput = $("pay-amount-input");
+      const amtStage = $("gpay-amount-stage");
+      const amtMirror = $("pay-amount-mirror");
+      const amtClearBtn = $("pay-amount-clear-btn");
       const highValAlert = $("high-value-alert");
       const upiLimitAlert = $("upi-limit-alert");
 
       const getCheckoutAmount = () => {
         if (hasLockedAmount) return prefillAmount;
-        return amtInput ? amtInput.value.trim() : "";
+        return amtInput ? parseFormattedAmount(amtInput.value) : "";
       };
 
       if (amtInput) {
-        const updateAmountAlerts = () => {
-          const val = Number(amtInput.value || 0);
+        let wasOverLimit = false;
+
+        const syncGpayAmountUI = () => {
+          const displayVal = amtInput.value;
+          const rawStr = parseFormattedAmount(displayVal);
+          const val = Number(rawStr || 0);
           const overMax = val > UPI_MAX_LIMIT;
+          const hasAnyInput = displayVal.length > 0;
+
+          if (amtMirror) amtMirror.textContent = hasAnyInput ? displayVal : "0";
+          if (amtClearBtn) amtClearBtn.classList.toggle("hidden", !hasAnyInput);
+
+          if (amtStage) {
+            amtStage.classList.toggle("has-value", hasAnyInput);
+            amtStage.classList.toggle("is-over-limit", overMax);
+            amtStage.classList.remove("gpay-amt-md", "gpay-amt-sm", "gpay-amt-xs");
+            const len = displayVal.length;
+            if (len > 10) amtStage.classList.add("gpay-amt-xs");
+            else if (len > 8) amtStage.classList.add("gpay-amt-sm");
+            else if (len > 6) amtStage.classList.add("gpay-amt-md");
+
+            if (overMax && !wasOverLimit) {
+              haptic("warn");
+              amtStage.classList.remove("shake-limit");
+              void amtStage.offsetWidth;
+              amtStage.classList.add("shake-limit");
+            }
+          }
+
+          wasOverLimit = overMax;
           upiLimitAlert?.classList.toggle("hidden", !overMax);
           highValAlert?.classList.toggle("hidden", !(val > HIGH_VALUE_LIMIT && !overMax));
         };
-        amtInput.addEventListener("input", updateAmountAlerts);
+
+        amtStage?.addEventListener("click", (e) => {
+          if (e.target.closest("button")) return;
+          amtInput.focus();
+        });
+
+        amtInput.addEventListener("input", () => {
+          const prevVal = amtInput.value;
+          const caret = amtInput.selectionStart ?? prevVal.length;
+          const nonCommaBeforeCaret = prevVal.slice(0, caret).replace(/[^0-9.]/g, "").length;
+
+          const formatted = formatIndianAmountInput(prevVal);
+          amtInput.value = formatted;
+
+          // Restore caret cleanly after the same count of numeric/dot characters
+          let newCaret = 0;
+          let seen = 0;
+          while (newCaret < formatted.length && seen < nonCommaBeforeCaret) {
+            if (/[0-9.]/.test(formatted[newCaret])) seen++;
+            newCaret++;
+          }
+          try {
+            amtInput.setSelectionRange(newCaret, newCaret);
+          } catch {}
+
+          syncGpayAmountUI();
+        });
+
+        amtClearBtn?.addEventListener("click", (e) => {
+          e.stopPropagation();
+          haptic("light");
+          amtInput.value = "";
+          syncGpayAmountUI();
+          amtInput.focus();
+        });
 
         panelResult.querySelectorAll("[data-add-amt]").forEach((chip) => {
-          chip.addEventListener("click", () => {
+          chip.addEventListener("click", (e) => {
+            e.stopPropagation();
             haptic("light");
-            const current = Number(amtInput.value || 0);
-            amtInput.value = String(current + Number(chip.dataset.addAmt));
-            updateAmountAlerts();
+            const current = Number(parseFormattedAmount(amtInput.value) || 0);
+            const nextTotal = Math.round((current + Number(chip.dataset.addAmt)) * 100) / 100;
+            amtInput.value = formatIndianAmountInput(String(nextTotal));
+            syncGpayAmountUI();
           });
         });
+
+        syncGpayAmountUI();
       }
 
       if (exists) {
@@ -5677,3 +6018,4 @@
   </script>
 </body>
 </html>
+```
