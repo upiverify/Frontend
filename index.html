@@ -2036,6 +2036,7 @@
 
     /* ================= GOOGLE PAY STYLE BORDERLESS AMOUNT ENTRY ================= */
     .gpay-amount-stage {
+      width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -2051,9 +2052,9 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      padding: 4px 14px 8px;
-      min-width: 84px;
+      gap: 4px;
+      padding: 4px 16px 8px;
+      min-width: 104px;
       max-width: 100%;
     }
 
@@ -2117,16 +2118,17 @@
       position: relative;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      max-width: calc(100% - 34px);
+      justify-content: flex-start;
+      flex: 0 1 auto;
+      min-width: 0;
     }
 
     .gpay-amount-mirror,
     .gpay-amount-input {
       font-size: 44px;
       font-weight: 800;
-      line-height: 1.12;
-      letter-spacing: -1.1px;
+      line-height: 1.2;
+      letter-spacing: -1px;
       font-variant-numeric: tabular-nums;
       transition: font-size 0.18s ease, color 0.18s ease;
     }
@@ -2135,8 +2137,8 @@
       display: inline-block;
       visibility: hidden;
       white-space: pre;
-      padding: 0 2px;
-      min-width: 0.65em;
+      padding: 0 10px 0 2px;
+      min-width: 1.15ch;
       pointer-events: none;
     }
 
